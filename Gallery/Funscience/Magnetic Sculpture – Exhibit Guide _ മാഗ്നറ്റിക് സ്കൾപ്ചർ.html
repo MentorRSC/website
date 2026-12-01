@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Magnetic Sculpture – Exhibit Guide | മാഗ്നറ്റിക് സ്കൾപ്ചർ</title>
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#0b1d2a;--fg:#e8f1f5;--ac:#f2a65a;--pn:#14303f}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Noto Sans Malayalam",sans-serif;line-height:1.6}
+.w{max-width:960px;margin:0 auto;padding:10px}
+.v{position:relative}
+canvas{width:100%;display:block;border-radius:12px;background:#0b1d2a}
+#lb{position:absolute;left:10px;right:10px;top:10px;text-align:center;font-weight:700;font-size:clamp(13px,3.2vw,24px);color:var(--ac);text-shadow:0 2px 8px #000,0 0 3px #000;pointer-events:none}
+#cap{background:var(--pn);border-radius:10px;padding:12px 14px;margin:10px 0;min-height:110px;font-size:16px}
+#cap p{margin:0 0 8px}#cap p+p{opacity:.85;margin:0}
+.r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button{background:var(--ac);color:#1a1208;border:0;border-radius:8px;padding:9px 14px;font-size:15px;font-weight:600}
+button.o{background:var(--pn);color:var(--fg);border:1px solid #2b5870}
+button.on{background:#8fc7e0;color:#06202c}
+input[type=range]{flex:1;min-width:140px}
+small{opacity:.75}
+.card{background:var(--pn);border-radius:12px;padding:14px 16px;margin:14px 0}
+h2{color:var(--ac);font-size:21px;margin:0 0 6px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.g div{background:var(--bg);border-radius:10px;padding:10px}
+li{margin:4px 0}
+</style></head><body><div class="w">
+<div class="v"><canvas id="c"></canvas><div id="lb"></div></div>
+<div id="cap"></div>
+<div class="r"><button id="pp">▶ Play</button><input id="sk" type="range" min="0" max="1200" value="0"><small id="tm">0:00 / 2:00</small></div>
+<div class="r" style="margin-top:8px"><button class="o on" id="en">English</button><button class="o" id="ml">മലയാളം</button><button class="o on" id="vo">🔊 Voice: on</button></div><small id="vs"></small>
+
+<div class="card"><h2>Magnetic Sculpture · മാഗ്നറ്റിക് സ്കൾപ്ചർ</h2>
+<div class="g">
+<div><b>What you do · ചെയ്യേണ്ടത്</b><br>Press the switch and see the wheels of the structure start rotating even though they are not in contact!<br><br>സ്വിച്ച് അമർത്തുക. ചക്രങ്ങൾ പരസ്പരം തൊടാതെ തന്നെ കറങ്ങാൻ തുടങ്ങുന്നത് കാണുക!</div>
+<div><b>How it works · എങ്ങനെ</b><br>Magnets sit at the ends of the wheel spokes, with their poles arranged in different directions: some point up and down, others along the direction of rotation.<br><br>ചക്രക്കമ്പികളുടെ അറ്റത്ത് കാന്തങ്ങൾ ഘടിപ്പിച്ചിരിക്കുന്നു; അവയുടെ ധ്രുവങ്ങൾ വ്യത്യസ്ത ദിശകളിലാണ്: ചിലത് മുകളിലേക്കും താഴേക്കും, ചിലത് കറക്കത്തിന്റെ ദിശയിൽ.</div></div>
+<ul>
+<li><b>Like poles · സമധ്രുവങ്ങൾ:</b> repel each other · പരസ്പരം വികർഷിക്കുന്നു.</li>
+<li><b>Unlike poles · വിപരീത ധ്രുവങ്ങൾ:</b> attract each other · പരസ്പരം ആകർഷിക്കുന്നു.</li>
+<li><b>Result · ഫലം:</b> when magnets come close, the wheels move in different ways · കാന്തങ്ങൾ അടുക്കുമ്പോൾ ചക്രങ്ങൾ വ്യത്യസ്ത രീതികളിൽ ചലിക്കുന്നു.</li>
+<li><b>Name · പേര്:</b> magnetic coupling without contact · സമ്പർക്കമില്ലാത്ത കാന്തിക സംയോജനം.</li>
+<li><b>Real uses · ഉപയോഗങ്ങൾ:</b> sealed pumps and stirrers driven by a motor with no physical link · നേരിട്ട് ബന്ധമില്ലാതെ മോട്ടോർ ഓടിക്കുന്ന അടച്ച പമ്പുകളും സ്റ്റിററുകളും.</li></ul>
+<p><b>Remember · ഓർക്കുക:</b> Magnetic forces can pass motion from one wheel to another across a gap.<br>കാന്തിക ബലങ്ങൾക്ക് വിടവിനപ്പുറത്തേക്ക് ഒരു ചക്രത്തിൽ നിന്ന് മറ്റൊന്നിലേക്ക് ചലനം പകരാൻ കഴിയും.</p></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const S=[
+{t:0,en:"Welcome to the Magnetic Sculpture. Several wheels are stacked on a shaft, and none of them touch each other. At the end of every spoke there is a small magnet.",ml:"മാഗ്നറ്റിക് സ്കൾപ്ചറിലേക്ക് സ്വാഗതം. ഒരു ദണ്ഡിൽ നിരവധി ചക്രങ്ങൾ അടുക്കിയിരിക്കുന്നു, അവ പരസ്പരം തൊടുന്നില്ല. ഓരോ കമ്പിയുടെയും അറ്റത്ത് ഒരു ചെറിയ കാന്തം ഉണ്ട്."},
+{t:12,en:"Press the switch. The wheels start rotating one after another, even though they are not in contact!",ml:"സ്വിച്ച് അമർത്തുക. ചക്രങ്ങൾ പരസ്പരം തൊടാതെ തന്നെ ഒന്നിനു പിന്നാലെ ഒന്നായി കറങ്ങാൻ തുടങ്ങുന്നു!"},
+{t:30,en:"Look closely at the magnets. Their poles are arranged in different directions. Some point up and down, and others are lined up along the direction of rotation.",ml:"കാന്തങ്ങളെ സൂക്ഷിച്ച് നോക്കൂ. അവയുടെ ധ്രുവങ്ങൾ വ്യത്യസ്ത ദിശകളിൽ ക്രമീകരിച്ചിരിക്കുന്നു. ചിലത് മുകളിലേക്കും താഴേക്കും, മറ്റുള്ളവ കറക്കത്തിന്റെ ദിശയിലും."},
+{t:50,en:"Remember the rule: like poles repel each other, and unlike poles attract each other. Two north poles push apart. A north and a south pole pull together.",ml:"ഈ നിയമം ഓർക്കുക: സമധ്രുവങ്ങൾ വികർഷിക്കുന്നു, വിപരീത ധ്രുവങ്ങൾ ആകർഷിക്കുന്നു. രണ്ട് ഉത്തരധ്രുവങ്ങൾ അകന്നുപോകുന്നു. ഒരു ഉത്തരധ്രുവവും ഒരു ദക്ഷിണധ്രുവവും അടുക്കുന്നു."},
+{t:70,en:"As a spinning wheel carries its magnets past the magnets of the next wheel, they push and pull on each other. These forces act across the gap and make the neighbouring wheel turn.",ml:"കറങ്ങുന്ന ഒരു ചക്രം അതിന്റെ കാന്തങ്ങളെ അടുത്ത ചക്രത്തിലെ കാന്തങ്ങളുടെ അരികിലൂടെ കൊണ്ടുപോകുമ്പോൾ അവ പരസ്പരം തള്ളുകയും വലിക്കുകയും ചെയ്യുന്നു. ഈ ബലങ്ങൾ വിടവിലൂടെ പ്രവർത്തിച്ച് അടുത്ത ചക്രത്തെ തിരിക്കുന്നു."},
+{t:92,en:"Because the poles are arranged differently, the wheels move differently. Some turn the same way, some the opposite way, and at different speeds.",ml:"ധ്രുവങ്ങൾ വ്യത്യസ്തമായി ക്രമീകരിച്ചിരിക്കുന്നതിനാൽ ചക്രങ്ങളുടെ ചലനവും വ്യത്യസ്തമാണ്. ചിലത് ഒരേ ദിശയിലും ചിലത് എതിർദിശയിലും, വ്യത്യസ്ത വേഗത്തിൽ കറങ്ങുന്നു."},
+{t:106,en:"This is called magnetic coupling without contact. The same idea lets motors drive sealed pumps and stirrers without any physical link.",ml:"ഇതിനെ സമ്പർക്കമില്ലാത്ത കാന്തിക സംയോജനം എന്ന് വിളിക്കുന്നു. ഇതേ ആശയം ഉപയോഗിച്ച് മോട്ടോറുകൾക്ക് അടച്ചുവെച്ച പമ്പുകളെയും സ്റ്റിററുകളെയും നേരിട്ട് ബന്ധമില്ലാതെ ഓടിക്കാൻ കഴിയും."}];
+const LB={en:["Magnetic Sculpture","Switch on → wheels turn without touching","Magnets: poles up/down and along rotation","Like poles repel · unlike poles attract (red N · blue S)","Forces across the gap turn the next wheel","Different directions, speeds (cyan ↺ · orange ↻, from above)","Magnetic coupling without contact"],
+ml:["മാഗ്നറ്റിക് സ്കൾപ്ചർ","സ്വിച്ച് ഓൺ → തൊടാതെ ചക്രങ്ങൾ കറങ്ങുന്നു","കാന്തങ്ങൾ: ധ്രുവങ്ങൾ മുകളിലേക്ക്/താഴേക്ക്, കറക്കദിശയിൽ","സമധ്രുവം വികർഷിക്കുന്നു · വിപരീതം ആകർഷിക്കുന്നു (ചുവപ്പ് N · നീല S)","വിടവിലൂടെയുള്ള ബലം അടുത്ത ചക്രത്തെ തിരിക്കുന്നു","വ്യത്യസ്ത ദിശ, വേഗത (സിയാൻ ↺ · ഓറഞ്ച് ↻, മുകളിൽ നിന്ന്)","സമ്പർക്കമില്ലാത്ത കാന്തിക സംയോജനം"]};
+const T=120,cv=document.getElementById('c'),$=id=>document.getElementById(id),ez=x=>Math.max(0,Math.min(1,x)),PI=Math.PI;
+let t=0,play=false,lang='en',voice=true,cur=-1,last=0;
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+const sc=new THREE.Scene();sc.background=new THREE.Color(0x0a121a);
+const cam=new THREE.PerspectiveCamera(45,16/9,.1,100);
+sc.add(new THREE.AmbientLight(0x99aabb,.9));const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(4,9,7);sc.add(dl);
+const fl=new THREE.Mesh(new THREE.CylinderGeometry(14,14,.2,48),new THREE.MeshLambertMaterial({color:0x10202e}));fl.position.y=-.9;sc.add(fl);
+const base=new THREE.Mesh(new THREE.BoxGeometry(6,.4,6),new THREE.MeshStandardMaterial({color:0x1f6fcf,roughness:.7}));base.position.y=-.6;sc.add(base);
+const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,7.6,12),new THREE.MeshStandardMaterial({color:0x151515}));shaft.position.y=3.1;sc.add(shaft);
+const btn=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.1,16),new THREE.MeshStandardMaterial({color:0xdd2222,emissive:0x550000}));btn.position.set(2.4,-.36,2.4);sc.add(btn);
+const K=5,COL=[0xdd3b22,0xf2c230,0xdd3b22,0xf2c230,0xdd3b22],LEN=[2.3,2.0,2.4,2.1,2.3],M=[1,-.7,.5,-.35,.85],DL=[0,2.5,5,7.5,10],W0=1.6;
+const wh=[],mg=[],pol=[],rg=[],NS=6;
+const mN=new THREE.MeshStandardMaterial({color:0xe5333d}),mS=new THREE.MeshStandardMaterial({color:0x2f6fe0}),mt=new THREE.MeshStandardMaterial({color:0xdddddd});
+function magnet(ud,sg){const g=new THREE.Group(),a=ud?[.14,.2,.14]:[.14,.14,.2];const n=new THREE.Mesh(new THREE.BoxGeometry(...a),mN),s=new THREE.Mesh(new THREE.BoxGeometry(...a),mS);const o=ud?[0,.1,0]:[0,0,.1];n.position.set(o[0]*sg,o[1]*sg,o[2]*sg);s.position.set(-o[0]*sg,-o[1]*sg,-o[2]*sg);g.add(n,s);return g}
+for(let k=0;k<K;k++){const g=new THREE.Group();g.position.y=k*1.5;const sm=new THREE.MeshStandardMaterial({color:COL[k],roughness:.5});
+g.add(new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.35,18),sm));
+mg.push([]);pol.push([]);
+for(let j=0;j<NS;j++){const a=j*2*PI/NS+k*.5,sp=new THREE.Group();sp.rotation.y=a;const L=LEN[k]*(1+.06*Math.sin(j*2.1));
+const r=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,L,6),sm);r.rotation.z=PI/2;r.position.x=L/2;sp.add(r);
+const sg=((k*3+j)%3==0)?-1:1,m=magnet((k+j)%2==0,sg);m.position.x=L;sp.add(m);g.add(sp);mg[k].push(m);pol[k].push(sg)}
+sc.add(g);wh.push(g);
+const rr=new THREE.Mesh(new THREE.TorusGeometry(.5,.04,8,36),new THREE.MeshBasicMaterial({color:M[k]>0?0x34d5ff:0xff8a2a}));rr.rotation.x=PI/2;rr.position.y=k*1.5+.25;sc.add(rr);rg.push(rr)}
+// demo bars
+const demo=new THREE.Group();demo.position.set(6.5,3,0);sc.add(demo);
+function bar(){const g=new THREE.Group();const a=new THREE.Mesh(new THREE.BoxGeometry(.7,.5,.5),mS),b=new THREE.Mesh(new THREE.BoxGeometry(.7,.5,.5),mN);a.position.x=-.35;b.position.x=.35;g.add(a,b);return g}
+const bA=bar(),bB=bar();demo.add(bA,bB);
+function ar(c){const a=new THREE.ArrowHelper(new THREE.Vector3(1,0,0),new THREE.Vector3(),1,c,.3,.2);sc.add(a);return a}
+const fA=ar(0xffffff),fB=ar(0xffffff),pa=ar(0xffffff);
+function sa(a,o,d,l,c){a.position.set(...o);a.setDirection(new THREE.Vector3(...d).normalize());a.setLength(l,Math.min(.3,l*.5),.18);a.setColor(c)}
+function size(){const w=cv.parentElement.clientWidth;R.setSize(w,w*9/16,false);cv.style.height=(w*9/16)+'px'}size();addEventListener('resize',size);
+const F=x=>x<=0?0:x<3?x*x/6:x-1.5;
+const CP=[[0,3,0,14,1.5,.2],[0,3,0,14,1.5,0],[0,1.7,0,6.5,.9,.7],[3.2,3,0,13,1,0],[0,1.3,0,7.5,.8,.4],[0,3,0,14,1.5,-.3],[0,3,0,14,1.5,0]];
+const cv3=new THREE.Vector3(),cl=new THREE.Vector3(0,3,0),cur3=[0,3,0,14,1.5,.2];const pA=new THREE.Vector3(),pB=new THREE.Vector3();
+function draw(){const i=S.findLastIndex(s=>s.t<=t),lt=t-S[i].t,tau=t-12;
+for(let k=0;k<K;k++)wh[k].rotation.y=M[k]*W0*F(tau-DL[k]);
+rg.forEach(r=>r.visible=i>=5);btn.position.y=(i==1&&lt>1&&lt<10)?-.42:-.36;
+// demo
+demo.visible=i==3;const ph=lt%8;let rep=ph<4,d=rep?1.5+1.5*ez(ph/2):3-1.55*ez((ph-4)/2);
+bA.position.x=-d/2;bB.position.x=d/2;bB.rotation.y=rep?PI:0;
+[fA,fB].forEach(a=>a.visible=demo.visible);pa.visible=false;
+if(demo.visible){const c=rep?0xff5050:0x50ff80,y=3,o=demo.position.x;if(rep){sa(fA,[o-d/2-.8,y,0],[-1,0,0],1,c);sa(fB,[o+d/2+.8,y,0],[1,0,0],1,c)}else{sa(fA,[o-d/2-.8,y,0],[1,0,0],1,c);sa(fB,[o+d/2+.8,y,0],[-1,0,0],1,c)}}
+// pair arrow
+pa.visible=i==4;if(i==4){let best=9,ia=0,ib=0;for(let a=0;a<NS;a++)for(let b=0;b<NS;b++){mg[0][a].getWorldPosition(pA);mg[1][b].getWorldPosition(pB);const dd=pA.distanceTo(pB);if(dd<best){best=dd;ia=a;ib=b}}
+mg[0][ia].getWorldPosition(pA);mg[1][ib].getWorldPosition(pB);const dir=pB.clone().sub(pA),l=Math.max(.15,dir.length()-.2),c=pol[0][ia]*pol[1][ib]>0?0xff5050:0x50ff80;sa(pa,[pA.x,pA.y,pA.z],[dir.x,dir.y,dir.z],l,c)}
+const tg=CP[i];for(let q=0;q<6;q++)cur3[q]+=(tg[q]-cur3[q])*.05;
+const th=cur3[5]+Math.sin(t*.2)*.25+(i==6?lt*.25:0);cl.set(cur3[0],cur3[1],cur3[2]);
+cam.position.set(cl.x+Math.sin(th)*cur3[3],cl.y+cur3[4],cl.z+Math.cos(th)*cur3[3]);cam.lookAt(cl);
+$('lb').textContent=LB[lang][i];R.render(sc,cam)}
+function ui(){const i=S.findLastIndex(s=>s.t<=t);$('cap').innerHTML='<p>'+S[i].en+'</p><p>'+S[i].ml+'</p>';$('sk').value=t*10;const f=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');$('tm').textContent=f(t)+' / 2:00';if(i!=cur){cur=i;say()}}
+function say(){const ss=window.speechSynthesis;if(!ss){$('vs').textContent='This browser has no speech support.';return}ss.cancel();if(!voice||!play)return;const v=ss.getVoices().find(x=>x.lang.toLowerCase().startsWith(lang));$('vs').textContent=(lang=='ml'&&!v)?'No Malayalam voice found on this device. Install Malayalam text-to-speech in phone settings, or use English voice.':'';const u=new SpeechSynthesisUtterance(S[cur][lang]);u.lang=lang=='ml'?'ml-IN':'en-IN';if(v)u.voice=v;ss.resume();ss.speak(u)}
+function loop(n){const dt=(n-last)/1000;last=n;if(play){t+=Math.min(dt,.1);if(t>=T){t=T-.001;play=false;$('pp').textContent='↻ Replay';window.speechSynthesis&&speechSynthesis.cancel()}}draw();ui();requestAnimationFrame(loop)}
+$('pp').onclick=()=>{if(t>=T-.01)t=0,cur=-1;play=!play;$('pp').textContent=play?'⏸ Pause':'▶ Play';if(play)say();else if(window.speechSynthesis)speechSynthesis.cancel()};
+$('sk').oninput=e=>{t=e.target.value/10;cur=-1};
+function setL(l){lang=l;$('en').classList.toggle('on',l=='en');$('ml').classList.toggle('on',l=='ml');say()}
+$('en').onclick=()=>setL('en');$('ml').onclick=()=>setL('ml');
+$('vo').onclick=()=>{voice=!voice;$('vo').textContent='🔊 Voice: '+(voice?'on':'off');$('vo').classList.toggle('on',voice);say()};
+requestAnimationFrame(n=>{last=n;loop(n)});
+</script></body></html>
