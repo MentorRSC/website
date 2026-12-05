@@ -1,0 +1,2627 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Blox Fruits 3D - Sea Adventure RPG</title>
+    <!-- Tailwind CSS for crisp Roblox-style HUD -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js r128 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Google Fonts: Fredoka & Inter for authentic Roblox Blox Fruits vibe -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #0f172a;
+            font-family: 'Inter', sans-serif;
+        }
+        .font-roblox {
+            font-family: 'Fredoka', sans-serif;
+            letter-spacing: 0.03em;
+        }
+        #game-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            display: block;
+            z-index: 1;
+        }
+        /* Roblox HUD Glassmorphism & Outlines */
+        .rbx-panel {
+            background: rgba(17, 24, 39, 0.85);
+            backdrop-filter: blur(8px);
+            border: 2px solid rgba(255, 255, 255, 0.16);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+        }
+        .rbx-btn {
+            transition: transform 0.1s ease, filter 0.15s ease, background-color 0.15s ease;
+        }
+        .rbx-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+        }
+        .rbx-btn:active {
+            transform: translateY(1px) scale(0.97);
+        }
+        .text-outline {
+            text-shadow: -1.5px -1.5px 0 #000, 1.5px -1.5px 0 #000, -1.5px 1.5px 0 #000, 1.5px 1.5px 0 #000, 0 3px 6px rgba(0,0,0,0.6);
+        }
+        .text-outline-sm {
+            text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+        }
+        /* Floating 3D Billboards & Damage Numbers */
+        #world-overlays {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 5;
+            overflow: hidden;
+        }
+        .entity-tag {
+            position: absolute;
+            transform: translate(-50%, -100%);
+            text-align: center;
+            white-space: nowrap;
+            pointer-events: none;
+        }
+        .dmg-float {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            pointer-events: none;
+            animation: floatUp 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translate(-50%, -50%) scale(0.7); }
+            25% { opacity: 1; transform: translate(-50%, -95%) scale(1.15); }
+            100% { opacity: 0; transform: translate(-50%, -170%) scale(0.95); }
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 12px rgba(250, 204, 21, 0.45); }
+            50% { box-shadow: 0 0 24px rgba(250, 204, 21, 0.85); }
+        }
+        .glow-gold {
+            animation: pulseGlow 2s infinite;
+        }
+        /* Custom Scrollbar for Modals */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); border-radius: 8px; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 8px; }
+    </style>
+</head>
+<body>
+
+
+    <!-- 3D WebGL Canvas -->
+    <canvas id="game-canvas"></canvas>
+
+
+    <!-- 3D Projected Nameplates & Floating Damage Numbers -->
+    <div id="world-overlays"></div>
+
+
+    <!-- START / FACTION SELECTION SCREEN -->
+    <div id="start-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-b from-sky-900/90 via-slate-900/95 to-slate-950/95 p-4">
+        <div class="rbx-panel max-w-2xl w-full rounded-3xl p-6 sm:p-8 text-center border-2 border-amber-400/40">
+            <div class="inline-block px-4 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-bold uppercase tracking-widest mb-3">
+                First Sea • Action RPG
+            </div>
+            <h1 class="font-roblox text-4xl sm:text-6xl font-bold text-white text-outline mb-2 tracking-wide">
+                BLOX <span class="text-amber-400">FRUITS</span> 3D
+            </h1>
+            <p class="text-slate-300 text-sm sm:text-base max-w-lg mx-auto mb-6">
+                Train your sword & melee mastery, roll mysterious Blox Fruits at the Jungle Gacha, sail across islands, and defeat powerful bosses!
+            </p>
+
+
+            <p class="font-roblox text-lg text-white mb-3">CHOOSE YOUR FACTION</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                <!-- PIRATES -->
+                <button onclick="startGame('Pirate')" class="rbx-btn group relative overflow-hidden rounded-2xl bg-gradient-to-br from-red-600 to-rose-900 p-5 border-2 border-red-400/60 text-left">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-roblox text-2xl font-bold text-white text-outline-sm">🏴‍☠️ PIRATES</span>
+                        <span class="text-xs bg-black/40 text-red-200 px-2.5 py-1 rounded-lg font-bold">+10% Melee DMG</span>
+                    </div>
+                    <p class="text-red-100/90 text-xs leading-relaxed">
+                        Roam the seas freely, hunt bounties, and claim legendary Devil Fruits on Pirate Starter Island.
+                    </p>
+                </button>
+
+
+                <!-- MARINES -->
+                <button onclick="startGame('Marine')" class="rbx-btn group relative overflow-hidden rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-900 p-5 border-2 border-sky-400/60 text-left">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-roblox text-2xl font-bold text-white text-outline-sm">⚓ MARINES</span>
+                        <span class="text-xs bg-black/40 text-sky-200 px-2.5 py-1 rounded-lg font-bold">+10% Defense HP</span>
+                    </div>
+                    <p class="text-sky-100/90 text-xs leading-relaxed">
+                        Uphold absolute justice across the archipelago, protect the seas, and earn Honor!
+                    </p>
+                </button>
+            </div>
+
+
+            <div class="bg-slate-900/80 rounded-2xl p-3.5 border border-white/10 text-xs text-slate-300 grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div><span class="text-amber-400 font-bold">WASD</span> Move</div>
+                <div><span class="text-amber-400 font-bold">SPACE x2</span> Geppo Jump</div>
+                <div><span class="text-amber-400 font-bold">SHIFT</span> Soru Dash</div>
+                <div><span class="text-amber-400 font-bold">CLICK / E</span> Attack</div>
+                <div><span class="text-amber-400 font-bold">Z X C V</span> Fruit Skills</div>
+                <div><span class="text-amber-400 font-bold">1 / 2 / 3</span> Equip Tool</div>
+                <div><span class="text-amber-400 font-bold">R-DRAG / Q,E</span> Camera</div>
+                <div><span class="text-amber-400 font-bold">F</span> Talk / Boat</div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- MAIN IN-GAME HUD -->
+    <div id="hud" class="hidden fixed inset-0 pointer-events-none z-10">
+        
+        <!-- TOP BAR: Island Banner & Audio/Help Controls -->
+        <div class="absolute top-3 left-1/2 -translate-x-1/2 flex flex-col items-center pointer-events-auto">
+            <div id="island-banner" class="rbx-panel px-5 py-1.5 rounded-full flex items-center gap-2 border border-amber-400/40">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span id="current-island-name" class="font-roblox text-white text-sm sm:text-base font-bold tracking-wide">Pirate Starter Island</span>
+                <span id="logia-badge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/30 text-amber-300 border border-amber-400/50">LOGIA IMMUNE</span>
+            </div>
+            <!-- Toast Notification Banner -->
+            <div id="toast-box" class="mt-2 hidden px-4 py-1.5 rounded-xl bg-slate-900/90 border border-amber-400/60 text-amber-300 font-roblox text-sm shadow-lg text-center"></div>
+        </div>
+
+
+        <!-- TOP RIGHT: Sound, Boat & Quick Controls -->
+        <div class="absolute top-3 right-3 flex items-center gap-2 pointer-events-auto">
+            <button id="btn-boat" onclick="toggleBoat()" class="rbx-btn rbx-panel px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-sky-300 border border-sky-400/40 flex items-center gap-1.5" title="Summon / Exit Boat (B)">
+                ⛵ <span class="hidden sm:inline">Boat</span>
+            </button>
+            <button id="btn-mute" onclick="toggleMute()" class="rbx-btn rbx-panel p-2 rounded-xl text-sm text-white" title="Toggle Sound">
+                🔊
+            </button>
+        </div>
+
+
+        <!-- LEFT SIDEBAR: Iconic Blox Fruits Menu Buttons -->
+        <div class="absolute left-3 top-1/2 -translate-y-1/2 flex flex-col gap-2 pointer-events-auto">
+            <button onclick="toggleModal('stats-modal')" class="rbx-btn rbx-panel px-3 py-2.5 rounded-2xl flex items-center gap-2 text-left relative group border-l-4 border-emerald-400">
+                <span class="text-lg">📊</span>
+                <div class="hidden sm:block">
+                    <div class="font-roblox text-xs text-white font-bold">STATS</div>
+                    <div class="text-[10px] text-slate-400">[M] Upgrade</div>
+                </div>
+                <span id="stat-points-badge" class="hidden absolute -top-1.5 -right-1.5 bg-red-500 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full border border-white animate-bounce">3</span>
+            </button>
+
+
+            <button onclick="toggleModal('items-modal')" class="rbx-btn rbx-panel px-3 py-2.5 rounded-2xl flex items-center gap-2 text-left border-l-4 border-purple-400">
+                <span class="text-lg">🍎</span>
+                <div class="hidden sm:block">
+                    <div class="font-roblox text-xs text-white font-bold">ITEMS</div>
+                    <div class="text-[10px] text-slate-400">[I] Fruits & Swords</div>
+                </div>
+            </button>
+
+
+            <button onclick="openGachaModal()" class="rbx-btn rbx-panel px-3 py-2.5 rounded-2xl flex items-center gap-2 text-left border-l-4 border-amber-400">
+                <span class="text-lg">🎲</span>
+                <div class="hidden sm:block">
+                    <div class="font-roblox text-xs text-amber-300 font-bold">GACHA</div>
+                    <div class="text-[10px] text-slate-400">Roll Fruit</div>
+                </div>
+            </button>
+
+
+            <button onclick="toggleModal('map-modal')" class="rbx-btn rbx-panel px-3 py-2.5 rounded-2xl flex items-center gap-2 text-left border-l-4 border-sky-400">
+                <span class="text-lg">🧭</span>
+                <div class="hidden sm:block">
+                    <div class="font-roblox text-xs text-sky-300 font-bold">ISLANDS</div>
+                    <div class="text-[10px] text-slate-400">Compass / Teleport</div>
+                </div>
+            </button>
+        </div>
+
+
+        <!-- RIGHT SIDE: Active Quest Tracker & Nearby Interaction Prompt -->
+        <div class="absolute right-3 top-16 sm:top-20 flex flex-col items-end gap-2 pointer-events-auto max-w-[230px] sm:max-w-[260px]">
+            <!-- Active Quest Card -->
+            <div id="quest-tracker" class="rbx-panel w-full rounded-2xl p-3 border-r-4 border-amber-400">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="font-roblox text-xs uppercase tracking-wider text-amber-400 font-bold">📜 Active Quest</span>
+                    <button id="btn-abandon-quest" onclick="abandonQuest()" class="hidden text-[10px] text-rose-400 hover:underline">Abandon</button>
+                </div>
+                <div id="quest-title" class="text-white font-bold text-xs sm:text-sm">No Active Quest</div>
+                <div id="quest-desc" class="text-slate-300 text-[11px] mt-0.5">Talk to a Quest Giver NPC on any island!</div>
+                <div id="quest-progress-wrap" class="hidden mt-2">
+                    <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                        <div id="quest-progress-bar" class="h-full bg-amber-400 transition-all duration-200" style="width: 0%"></div>
+                    </div>
+                    <div id="quest-reward-text" class="text-[10px] text-emerald-400 font-semibold mt-1">Reward: $500 • 250 XP</div>
+                </div>
+            </div>
+
+
+            <!-- Interaction Prompt when near NPC -->
+            <button id="interact-prompt" onclick="interactNearestNPC()" class="hidden rbx-btn bg-amber-500 hover:bg-amber-400 text-slate-950 font-roblox font-bold text-xs sm:text-sm px-4 py-2.5 rounded-2xl shadow-xl border-2 border-white flex items-center gap-2">
+                <span>💬</span>
+                <span id="interact-text">Talk to NPC [F]</span>
+            </button>
+        </div>
+
+
+        <!-- BOTTOM LEFT: Health, Energy, Level, XP & Beli (Classic Blox Fruits Layout) -->
+        <div class="absolute bottom-3 left-3 w-64 sm:w-80 pointer-events-auto">
+            <!-- Beli & Level Header -->
+            <div class="flex items-end justify-between mb-1 px-1">
+                <div>
+                    <div id="hud-beli" class="font-roblox text-lg sm:text-2xl font-bold text-emerald-400 text-outline-sm leading-none">$500</div>
+                    <div id="hud-faction-bounty" class="text-[11px] font-bold text-slate-300 text-outline-sm mt-0.5">Pirate • Bounty: $0</div>
+                </div>
+                <div class="text-right">
+                    <span id="hud-level" class="font-roblox text-sm sm:text-base font-bold text-white text-outline-sm">Lv. 1</span>
+                    <div id="hud-xp-text" class="text-[10px] text-amber-300 font-bold text-outline-sm">0 / 100 XP</div>
+                </div>
+            </div>
+
+
+            <!-- XP Progress Bar -->
+            <div class="w-full h-2 bg-slate-950/90 rounded-full overflow-hidden border border-white/15 mb-1.5">
+                <div id="bar-xp" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all duration-200" style="width: 0%"></div>
+            </div>
+
+
+            <!-- HP Bar -->
+            <div class="relative w-full h-6 bg-slate-950/90 rounded-xl overflow-hidden border-2 border-slate-700 mb-1.5 shadow-inner">
+                <div id="bar-hp" class="h-full bg-gradient-to-r from-emerald-600 to-green-400 transition-all duration-150" style="width: 100%"></div>
+                <div class="absolute inset-0 flex items-center justify-between px-2.5 text-xs font-extrabold text-white text-outline-sm">
+                    <span>HEALTH</span>
+                    <span id="text-hp">100 / 100</span>
+                </div>
+            </div>
+
+
+            <!-- Energy Bar -->
+            <div class="relative w-full h-5 bg-slate-950/90 rounded-xl overflow-hidden border-2 border-slate-700 shadow-inner">
+                <div id="bar-en" class="h-full bg-gradient-to-r from-sky-600 to-cyan-400 transition-all duration-150" style="width: 100%"></div>
+                <div class="absolute inset-0 flex items-center justify-between px-2.5 text-[11px] font-extrabold text-white text-outline-sm">
+                    <span>ENERGY</span>
+                    <span id="text-en">100 / 100</span>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- BOTTOM CENTER: Skill Moveset (Z, X, C, V) + Hotbar (1, 2, 3) -->
+        <div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 pointer-events-auto">
+            
+            <!-- Blox Fruit Ability Bar (Visible when Fruit is equipped) -->
+            <div id="fruit-skills-bar" class="hidden flex items-center gap-1.5 sm:gap-2">
+                <button onclick="useFruitSkill(0)" id="skill-btn-0" class="rbx-btn relative w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-slate-900/90 border-2 border-amber-400/70 flex flex-col items-center justify-center overflow-hidden">
+                    <span class="text-[10px] font-black text-amber-400 leading-none">Z</span>
+                    <span id="skill-name-0" class="text-[9px] sm:text-[10px] font-bold text-white text-center px-0.5 leading-tight mt-0.5">Skill 1</span>
+                    <div id="skill-cd-0" class="hidden absolute inset-0 bg-black/75 flex items-center justify-center font-roblox text-white text-sm font-bold"></div>
+                </button>
+                <button onclick="useFruitSkill(1)" id="skill-btn-1" class="rbx-btn relative w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-slate-900/90 border-2 border-amber-400/70 flex flex-col items-center justify-center overflow-hidden">
+                    <span class="text-[10px] font-black text-amber-400 leading-none">X</span>
+                    <span id="skill-name-1" class="text-[9px] sm:text-[10px] font-bold text-white text-center px-0.5 leading-tight mt-0.5">Skill 2</span>
+                    <div id="skill-cd-1" class="hidden absolute inset-0 bg-black/75 flex items-center justify-center font-roblox text-white text-sm font-bold"></div>
+                </button>
+                <button onclick="useFruitSkill(2)" id="skill-btn-2" class="rbx-btn relative w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-slate-900/90 border-2 border-amber-400/70 flex flex-col items-center justify-center overflow-hidden">
+                    <span class="text-[10px] font-black text-amber-400 leading-none">C</span>
+                    <span id="skill-name-2" class="text-[9px] sm:text-[10px] font-bold text-white text-center px-0.5 leading-tight mt-0.5">Skill 3</span>
+                    <div id="skill-cd-2" class="hidden absolute inset-0 bg-black/75 flex items-center justify-center font-roblox text-white text-sm font-bold"></div>
+                </button>
+                <button onclick="useFruitSkill(3)" id="skill-btn-3" class="rbx-btn relative w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-slate-900/90 border-2 border-amber-400/70 flex flex-col items-center justify-center overflow-hidden">
+                    <span class="text-[10px] font-black text-amber-400 leading-none">V</span>
+                    <span id="skill-name-3" class="text-[9px] sm:text-[10px] font-bold text-white text-center px-0.5 leading-tight mt-0.5">Skill 4</span>
+                    <div id="skill-cd-3" class="hidden absolute inset-0 bg-black/75 flex items-center justify-center font-roblox text-white text-sm font-bold"></div>
+                </button>
+            </div>
+
+
+            <!-- Roblox 3-Slot Hotbar -->
+            <div class="flex items-center gap-2 bg-slate-950/70 p-1.5 rounded-2xl border border-white/15 backdrop-blur-md">
+                <button onclick="equipSlot(1)" id="hotbar-1" class="rbx-btn w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-slate-800/90 border-2 border-amber-400 flex flex-col items-center justify-center relative">
+                    <span class="absolute top-1 left-1.5 text-[10px] font-bold text-slate-400">1</span>
+                    <span class="text-lg">👊</span>
+                    <span class="text-[10px] font-bold text-white">Combat</span>
+                </button>
+
+
+                <button onclick="equipSlot(2)" id="hotbar-2" class="rbx-btn w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-slate-800/90 border-2 border-slate-600 flex flex-col items-center justify-center relative">
+                    <span class="absolute top-1 left-1.5 text-[10px] font-bold text-slate-400">2</span>
+                    <span class="text-lg">⚔️</span>
+                    <span id="hotbar-sword-name" class="text-[10px] font-bold text-white truncate max-w-[56px]">Katana</span>
+                </button>
+
+
+                <button onclick="equipSlot(3)" id="hotbar-3" class="rbx-btn w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-slate-800/90 border-2 border-slate-600 flex flex-col items-center justify-center relative">
+                    <span class="absolute top-1 left-1.5 text-[10px] font-bold text-slate-400">3</span>
+                    <span id="hotbar-fruit-icon" class="text-lg">❓</span>
+                    <span id="hotbar-fruit-name" class="text-[10px] font-bold text-slate-400 truncate max-w-[56px]">No Fruit</span>
+                </button>
+            </div>
+        </div>
+
+
+        <!-- BOTTOM RIGHT: Touch / Mouse Action Buttons (Mobile & Desktop friendly) -->
+        <div class="absolute bottom-3 right-3 flex flex-col items-end gap-2 pointer-events-auto">
+            <div class="flex gap-2">
+                <button onclick="performDash()" class="rbx-btn rbx-panel px-3 py-2.5 rounded-xl text-xs font-bold text-cyan-300 border border-cyan-400/40">
+                    ⚡ Dash
+                </button>
+                <button onclick="performJump()" class="rbx-btn rbx-panel px-3 py-2.5 rounded-xl text-xs font-bold text-white border border-white/25">
+                    ⬆️ Jump
+                </button>
+            </div>
+            <button onclick="performBasicAttack()" class="rbx-btn bg-gradient-to-br from-rose-500 to-red-700 hover:from-rose-400 hover:to-red-600 text-white font-roblox font-bold text-sm px-5 py-3 rounded-2xl border-2 border-white/40 shadow-lg">
+                ⚔️ ATTACK
+            </button>
+        </div>
+    </div>
+
+
+    <!-- MODAL 1: STATS ALLOCATION -->
+    <div id="stats-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-black/60 p-4">
+        <div class="rbx-panel max-w-md w-full rounded-3xl p-6 border-2 border-emerald-400/40">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h2 class="font-roblox text-2xl font-bold text-white">CHARACTER STATS</h2>
+                    <p class="text-xs text-emerald-400 font-bold">Available Points: <span id="modal-stat-points" class="text-base">0</span></p>
+                </div>
+                <button onclick="closeAllModals()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:text-white font-bold">✕</button>
+            </div>
+
+
+            <div class="space-y-3" id="stats-list">
+                <!-- Populated by JS -->
+            </div>
+
+
+            <div class="mt-5 pt-3 border-t border-white/10 flex justify-between items-center text-xs text-slate-400">
+                <span>+3 Stat Points per Level Up</span>
+                <button onclick="closeAllModals()" class="rbx-btn px-4 py-1.5 rounded-xl bg-slate-700 text-white font-bold">Close [M]</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- MODAL 2: INVENTORY (BLOX FRUITS & SWORDS) -->
+    <div id="items-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-black/60 p-4">
+        <div class="rbx-panel max-w-lg w-full rounded-3xl p-6 border-2 border-purple-400/40">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="font-roblox text-2xl font-bold text-white">INVENTORY & MASTERY</h2>
+                <button onclick="closeAllModals()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:text-white font-bold">✕</button>
+            </div>
+
+
+            <div class="mb-4">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-purple-300 mb-2">Stored Blox Fruits (Click to Eat)</h3>
+                <div id="inv-fruits-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-40 overflow-y-auto pr-1">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+
+            <div>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-sky-300 mb-2">Owned Swords (Click to Equip)</h3>
+                <div id="inv-swords-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- MODAL 3: BLOX FRUIT GACHA & STOCK DEALER -->
+    <div id="gacha-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-black/65 p-4">
+        <div class="rbx-panel max-w-xl w-full rounded-3xl p-6 border-2 border-amber-400/50">
+            <div class="flex items-center justify-between mb-3">
+                <div>
+                    <h2 class="font-roblox text-2xl font-bold text-amber-400">🎲 BLOX FRUIT GACHA & DEALER</h2>
+                    <p class="text-xs text-slate-300">Roll a random physical fruit or buy directly from Dealer Stock!</p>
+                </div>
+                <button onclick="closeAllModals()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:text-white font-bold">✕</button>
+            </div>
+
+
+            <!-- Gacha Roll Box -->
+            <div class="bg-gradient-to-r from-amber-500/20 via-purple-500/20 to-amber-500/20 rounded-2xl p-4 border border-amber-400/40 mb-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div>
+                    <div class="font-roblox text-lg text-white font-bold">Random Fruit Gacha</div>
+                    <div class="text-xs text-slate-300">Chance for Flame, Ice, Light, Buddha, or Mythical Dragon!</div>
+                </div>
+                <button id="btn-roll-gacha" onclick="rollGachaFruit()" class="rbx-btn glow-gold px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-roblox font-bold text-sm whitespace-nowrap">
+                    Roll ($400)
+                </button>
+            </div>
+
+
+            <!-- Direct Stock Shop & Swords -->
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Direct Dealer Stock & Weapons</h3>
+            <div id="dealer-stock-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-60 overflow-y-auto pr-1">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </div>
+
+
+    <!-- MODAL 4: QUEST DIALOGUE -->
+    <div id="quest-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-black/60 p-4">
+        <div class="rbx-panel max-w-md w-full rounded-3xl p-6 border-2 border-sky-400/50">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-12 h-12 rounded-2xl bg-sky-500/20 border border-sky-400 flex items-center justify-center text-2xl">📜</div>
+                <div>
+                    <h2 id="qmodal-npc" class="font-roblox text-xl font-bold text-white">Quest Giver</h2>
+                    <div id="qmodal-req" class="text-xs text-sky-300 font-bold">Recommended Lv. 1+</div>
+                </div>
+            </div>
+            <p id="qmodal-desc" class="text-sm text-slate-200 bg-slate-900/80 p-3.5 rounded-2xl border border-white/10 mb-4">
+                Bandits are causing trouble on this island! Defeat 5 Bandits to earn Beli and Experience.
+            </p>
+            <div class="flex items-center justify-between bg-emerald-950/50 border border-emerald-500/30 rounded-xl px-4 py-2 mb-5 text-xs font-bold">
+                <span class="text-slate-300">Quest Rewards:</span>
+                <span id="qmodal-rewards" class="text-emerald-400">$500 Beli • 250 XP</span>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="closeAllModals()" class="rbx-btn flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-sm">Decline</button>
+                <button id="qmodal-accept-btn" onclick="acceptCurrentNPCQuest()" class="rbx-btn flex-1 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-roblox font-bold text-sm">Accept Quest!</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- MODAL 5: ISLAND COMPASS & FAST SAIL -->
+    <div id="map-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-black/60 p-4">
+        <div class="rbx-panel max-w-lg w-full rounded-3xl p-6 border-2 border-sky-400/50">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h2 class="font-roblox text-2xl font-bold text-white">🧭 FIRST SEA ARCHIPELAGO</h2>
+                    <p class="text-xs text-slate-300">Summon a boat to sail across the ocean, or fast-sail directly to any island!</p>
+                </div>
+                <button onclick="closeAllModals()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:text-white font-bold">✕</button>
+            </div>
+            <div id="islands-list" class="space-y-2.5">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </div>
+
+
+<script>
+/**
+ * ============================================================================
+ * BLOX FRUITS 3D - COMPLETE SINGLE-FILE ACTION RPG ENGINE
+ * ============================================================================
+ */
+
+
+// --- 1. PROCEDURAL WEB AUDIO SYNTHESIZER ---
+const SoundFX = {
+    ctx: null,
+    muted: false,
+    init() {
+        if (!this.ctx) {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AudioContext();
+        }
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+    },
+    play(type) {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+
+        if (type === 'punch') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(170, now);
+            osc.frequency.exponentialRampToValueAtTime(45, now + 0.12);
+            gain.gain.setValueAtTime(0.35, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+            osc.start(now); osc.stop(now + 0.12);
+        } else if (type === 'sword') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(620, now);
+            osc.frequency.exponentialRampToValueAtTime(140, now + 0.16);
+            gain.gain.setValueAtTime(0.25, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.16);
+            osc.start(now); osc.stop(now + 0.16);
+        } else if (type === 'fire' || type === 'dragon') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.exponentialRampToValueAtTime(55, now + 0.42);
+            gain.gain.setValueAtTime(0.35, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.42);
+            osc.start(now); osc.stop(now + 0.42);
+        } else if (type === 'ice') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(1250, now);
+            osc.frequency.exponentialRampToValueAtTime(480, now + 0.3);
+            gain.gain.setValueAtTime(0.28, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+            osc.start(now); osc.stop(now + 0.3);
+        } else if (type === 'light') {
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(980, now);
+            osc.frequency.exponentialRampToValueAtTime(1650, now + 0.25);
+            gain.gain.setValueAtTime(0.2, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+            osc.start(now); osc.stop(now + 0.25);
+        } else if (type === 'buddha') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(110, now);
+            osc.frequency.exponentialRampToValueAtTime(320, now + 0.5);
+            gain.gain.setValueAtTime(0.4, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+            osc.start(now); osc.stop(now + 0.5);
+        } else if (type === 'dash') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(360, now);
+            osc.frequency.exponentialRampToValueAtTime(90, now + 0.14);
+            gain.gain.setValueAtTime(0.2, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.14);
+            osc.start(now); osc.stop(now + 0.14);
+        } else if (type === 'levelup') {
+            [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+                const o = this.ctx.createOscillator();
+                const g = this.ctx.createGain();
+                o.type = 'triangle';
+                o.frequency.setValueAtTime(freq, now + i * 0.08);
+                g.gain.setValueAtTime(0.25, now + i * 0.08);
+                g.gain.exponentialRampToValueAtTime(0.01, now + i * 0.08 + 0.3);
+                o.connect(g); g.connect(this.ctx.destination);
+                o.start(now + i * 0.08); o.stop(now + i * 0.08 + 0.3);
+            });
+        } else if (type === 'ui') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(680, now);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.06);
+            osc.start(now); osc.stop(now + 0.06);
+        }
+    }
+};
+
+
+function toggleMute() {
+    SoundFX.muted = !SoundFX.muted;
+    document.getElementById('btn-mute').textContent = SoundFX.muted ? '🔇' : '🔊';
+}
+
+
+// --- 2. GAME DATA DEFINITIONS (FRUITS, SWORDS, ISLANDS, QUESTS) ---
+const BLOX_FRUITS = {
+    Flame: {
+        name: 'Flame',
+        japanese: 'Mera Mera no Mi',
+        type: 'Elemental',
+        icon: '🔥',
+        color: 0xff5500,
+        rarity: 'Uncommon',
+        price: 1200,
+        weight: 32,
+        skills: [
+            { key: 'Z', name: 'Fire Fist', cd: 3.0, cost: 15, mult: 1.5, type: 'projectile', radius: 3.5, speed: 55 },
+            { key: 'X', name: 'Fire Pillar', cd: 5.5, cost: 25, mult: 2.1, type: 'aoe', radius: 9 },
+            { key: 'C', name: 'Flame Flight', cd: 1.5, cost: 5, mult: 0, type: 'flight' },
+            { key: 'V', name: "Hell's Core", cd: 10.0, cost: 45, mult: 3.4, type: 'aoe', radius: 15 }
+        ]
+    },
+    Ice: {
+        name: 'Ice',
+        japanese: 'Hie Hie no Mi',
+        type: 'Elemental',
+        icon: '❄️',
+        color: 0x38bdf8,
+        rarity: 'Uncommon',
+        price: 1500,
+        weight: 28,
+        skills: [
+            { key: 'Z', name: 'Ice Spears', cd: 3.0, cost: 15, mult: 1.55, type: 'projectile', radius: 3.5, speed: 60 },
+            { key: 'X', name: 'Ice Surge', cd: 5.0, cost: 25, mult: 2.0, type: 'aoe', radius: 10, freeze: 2.5 },
+            { key: 'C', name: 'Ice Bird', cd: 6.5, cost: 30, mult: 2.4, type: 'projectile', radius: 5, speed: 50, freeze: 2.0 },
+            { key: 'V', name: 'Glacial Age', cd: 11.0, cost: 45, mult: 3.3, type: 'aoe', radius: 16, freeze: 4.0 }
+        ]
+    },
+    Light: {
+        name: 'Light',
+        japanese: 'Pika Pika no Mi',
+        type: 'Elemental',
+        icon: '✨',
+        color: 0xfacc15,
+        rarity: 'Rare',
+        price: 2500,
+        weight: 20,
+        skills: [
+            { key: 'Z', name: 'Light Kick', cd: 2.8, cost: 15, mult: 1.65, type: 'projectile', radius: 4, speed: 80 },
+            { key: 'X', name: 'Sky Beam', cd: 5.5, cost: 25, mult: 2.3, type: 'aoe', radius: 10 },
+            { key: 'C', name: 'Light Flight', cd: 1.2, cost: 5, mult: 0, type: 'flight', fast: true },
+            { key: 'V', name: 'Sacred Jewel', cd: 10.5, cost: 45, mult: 3.6, type: 'aoe', radius: 16 }
+        ]
+    },
+    Buddha: {
+        name: 'Buddha',
+        japanese: 'Hito Hito: Daibutsu',
+        type: 'Beast',
+        icon: '🗽',
+        color: 0xf59e0b,
+        rarity: 'Legendary',
+        price: 4500,
+        weight: 13,
+        skills: [
+            { key: 'Z', name: 'Transform', cd: 2.0, cost: 20, mult: 0, type: 'transform_buddha' },
+            { key: 'X', name: 'Impact Wave', cd: 5.0, cost: 25, mult: 2.4, type: 'aoe', radius: 13 },
+            { key: 'C', name: 'Aura Burst', cd: 7.0, cost: 35, mult: 2.9, type: 'aoe', radius: 15 },
+            { key: 'V', name: 'Divine Palm', cd: 10.0, cost: 45, mult: 3.7, type: 'projectile', radius: 6, speed: 55 }
+        ]
+    },
+    Dragon: {
+        name: 'Dragon',
+        japanese: 'Uo Uo: Seiryu',
+        type: 'Mythical Beast',
+        icon: '🐉',
+        color: 0xef4444,
+        rarity: 'Mythical',
+        price: 8000,
+        weight: 7,
+        skills: [
+            { key: 'Z', name: 'Dragon Claw', cd: 3.0, cost: 18, mult: 1.9, type: 'aoe', radius: 8 },
+            { key: 'X', name: 'Heatwave Beam', cd: 6.0, cost: 30, mult: 2.8, type: 'projectile', radius: 5.5, speed: 65 },
+            { key: 'C', name: 'Dragon Flight', cd: 1.5, cost: 6, mult: 0, type: 'flight' },
+            { key: 'V', name: 'Dragon Form', cd: 3.0, cost: 30, mult: 3.8, type: 'transform_dragon' }
+        ]
+    }
+};
+
+
+const SWORDS = {
+    Katana: { name: 'Katana', dmgBonus: 6, price: 0, color: 0xe2e8f0, rarity: 'Common' },
+    Cutlass: { name: 'Cutlass', dmgBonus: 14, price: 1000, color: 0x38bdf8, rarity: 'Uncommon' },
+    Saber: { name: 'Saber', dmgBonus: 28, price: 3500, color: 0xfacc15, rarity: 'Legendary' }
+};
+
+
+const ISLANDS = [
+    {
+        id: 'starter',
+        name: 'Pirate Starter Island',
+        recLevel: 'Lv. 1 - 15',
+        x: 0, z: 0, radius: 48,
+        sandColor: 0xfde047, grassColor: 0x22c55e,
+        hasGacha: true,
+        quest: {
+            id: 'q_bandits',
+            npcName: 'Bandit Quest Giver',
+            title: 'Defeat 4 Bandits',
+            desc: 'Rowdy Bandits have taken over the Starter Village outskirts. Defeat 4 of them!',
+            targetType: 'Bandit',
+            targetCount: 4,
+            rewardBeli: 450,
+            rewardXP: 220,
+            recLv: 1
+        },
+        enemies: [
+            { type: 'Bandit', level: 2, maxHp: 65, dmg: 7, xp: 65, beli: 110, color: 0xdc2626, isBoss: false, count: 5 }
+        ]
+    },
+    {
+        id: 'jungle',
+        name: 'Jungle Island',
+        recLevel: 'Lv. 15 - 35',
+        x: 165, z: -120, radius: 54,
+        sandColor: 0xfacc15, grassColor: 0x15803d,
+        hasGacha: true,
+        quest: {
+            id: 'q_gorilla_king',
+            npcName: 'Adventurer NPC',
+            title: 'Defeat The Gorilla King',
+            desc: 'The mighty Gorilla King rules the Jungle temple! Defeat him to prove your strength.',
+            targetType: 'The Gorilla King',
+            targetCount: 1,
+            rewardBeli: 1400,
+            rewardXP: 750,
+            recLv: 15
+        },
+        enemies: [
+            { type: 'Gorilla', level: 12, maxHp: 180, dmg: 16, xp: 160, beli: 240, color: 0x4b5563, isBoss: false, count: 4 },
+            { type: 'The Gorilla King', level: 20, maxHp: 520, dmg: 30, xp: 550, beli: 850, color: 0xf59e0b, isBoss: true, count: 1 }
+        ]
+    },
+    {
+        id: 'marine',
+        name: 'Marine Fortress',
+        recLevel: 'Lv. 35 - 60',
+        x: -175, z: -135, radius: 56,
+        sandColor: 0xcbd5e1, grassColor: 0x3b82f6,
+        hasGacha: false,
+        quest: {
+            id: 'q_vice_admiral',
+            npcName: 'Marine Captain',
+            title: 'Defeat Vice Admiral',
+            desc: 'Challenge the elite Marine Fortress guards and defeat the Vice Admiral!',
+            targetType: 'Vice Admiral',
+            targetCount: 1,
+            rewardBeli: 3000,
+            rewardXP: 1600,
+            recLv: 35
+        },
+        enemies: [
+            { type: 'Marine Petty Officer', level: 30, maxHp: 380, dmg: 28, xp: 340, beli: 480, color: 0x2563eb, isBoss: false, count: 4 },
+            { type: 'Vice Admiral', level: 45, maxHp: 1150, dmg: 52, xp: 1200, beli: 1800, color: 0x1d4ed8, isBoss: true, count: 1 }
+        ]
+    },
+    {
+        id: 'frozen',
+        name: 'Frozen Village',
+        recLevel: 'Lv. 60 - Max',
+        x: 0, z: -275, radius: 58,
+        sandColor: 0xe0f2fe, grassColor: 0xf8fafc,
+        hasGacha: true,
+        quest: {
+            id: 'q_saber_expert',
+            npcName: 'Frost Sage',
+            title: 'Defeat Saber Expert',
+            desc: 'A legendary swordsman awaits atop the Frozen Village. Defeat the Saber Expert!',
+            targetType: 'Saber Expert',
+            targetCount: 1,
+            rewardBeli: 6500,
+            rewardXP: 3500,
+            recLv: 60
+        },
+        enemies: [
+            { type: 'Snow Bandit', level: 55, maxHp: 720, dmg: 48, xp: 680, beli: 900, color: 0x0284c7, isBoss: false, count: 4 },
+            { type: 'Saber Expert', level: 75, maxHp: 2400, dmg: 85, xp: 2600, beli: 4000, color: 0x9333ea, isBoss: true, count: 1 }
+        ]
+    }
+];
+
+
+// --- 3. PLAYER & GAME STATE ---
+const state = {
+    started: false,
+    faction: 'Pirate',
+    level: 1,
+    xp: 0,
+    maxXp: 100,
+    beli: 650,
+    bounty: 0,
+    statPoints: 3,
+    stats: {
+        Melee: 1,
+        Defense: 1,
+        Sword: 1,
+        Fruit: 1
+    },
+    hp: 120,
+    maxHp: 120,
+    energy: 110,
+    maxEnergy: 110,
+    equippedSlot: 1, // 1: Combat, 2: Sword, 3: Blox Fruit
+    ownedSwords: ['Katana'],
+    equippedSword: 'Katana',
+    storedFruits: ['Flame'], // Give starter Flame fruit in inventory or let them eat/roll!
+    activeFruit: null,
+    skillCooldowns: [0, 0, 0, 0],
+    isFlying: false,
+    transformed: null, // null | 'buddha' | 'dragon'
+    inBoat: false,
+    activeQuest: null,
+    nearestNPC: null,
+    comboStep: 0,
+    lastAttackTime: 0,
+    dashCooldown: 0,
+    jumpsUsed: 0,
+    waterDamageTimer: 0
+};
+
+
+// --- 4. THREE.JS SCENE, LIGHTING, OCEAN & ARCHIPELAGO ---
+const canvas = document.getElementById('game-canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x38bdf8);
+scene.fog = new THREE.FogExp2(0x7dd3fc, 0.0022);
+
+
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.5, 900);
+
+
+// Hemisphere + Sun Directional Light
+const hemiLight = new THREE.HemisphereLight(0xffffff, 0x0ea5e9, 0.78);
+scene.add(hemiLight);
+
+
+const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.05);
+dirLight.position.set(80, 140, 70);
+dirLight.castShadow = true;
+dirLight.shadow.mapSize.width = 2048;
+dirLight.shadow.mapSize.height = 2048;
+dirLight.shadow.camera.near = 10;
+dirLight.shadow.camera.far = 450;
+const d = 160;
+dirLight.shadow.camera.left = -d;
+dirLight.shadow.camera.right = d;
+dirLight.shadow.camera.top = d;
+dirLight.shadow.camera.bottom = -d;
+scene.add(dirLight);
+
+
+// Ocean Plane
+const oceanGeo = new THREE.PlaneGeometry(2400, 2400, 48, 48);
+const oceanMat = new THREE.MeshStandardMaterial({
+    color: 0x0284c7,
+    roughness: 0.25,
+    metalness: 0.15,
+    flatShading: true
+});
+const oceanMesh = new THREE.Mesh(oceanGeo, oceanMat);
+oceanMesh.rotation.x = -Math.PI / 2;
+oceanMesh.position.y = 0;
+oceanMesh.receiveShadow = true;
+scene.add(oceanMesh);
+
+
+// Decorative Fluffy Blocky Clouds in Sky
+const cloudsGroup = new THREE.Group();
+const cloudMat = new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: 0.88 });
+for (let i = 0; i < 24; i++) {
+    const cg = new THREE.Group();
+    const parts = 2 + Math.floor(Math.random() * 3);
+    for (let p = 0; p < parts; p++) {
+        const box = new THREE.Mesh(
+            new THREE.BoxGeometry(14 + Math.random() * 14, 4 + Math.random() * 3, 10 + Math.random() * 10),
+            cloudMat
+        );
+        box.position.set(p * 9 - 8, (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 6);
+        cg.add(box);
+    }
+    cg.position.set((Math.random() - 0.5) * 700, 68 + Math.random() * 25, (Math.random() - 0.5) * 700 - 100);
+    cloudsGroup.add(cg);
+}
+scene.add(cloudsGroup);
+
+
+// --- 5. BUILD BLOCKY ROBLOX CHARACTER & BOAT ---
+function createBlockyCharacter(options = {}) {
+    const {
+        skinColor = 0xfde68a,
+        torsoColor = 0xdc2626,
+        legColor = 0x1e293b,
+        scale = 1,
+        isBoss = false,
+        hatType = 'none'
+    } = options;
+
+
+    const root = new THREE.Group();
+    const matSkin = new THREE.MeshLambertMaterial({ color: skinColor });
+    const matTorso = new THREE.MeshLambertMaterial({ color: torsoColor });
+    const matLegs = new THREE.MeshLambertMaterial({ color: legColor });
+
+
+    // Torso
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(2.0, 2.2, 1.0), matTorso);
+    torso.position.y = 3.1;
+    torso.castShadow = true;
+    root.add(torso);
+
+
+    // Head (Classic Roblox cylinder-ish/rounded block head)
+    const head = new THREE.Mesh(new THREE.BoxGeometry(1.35, 1.35, 1.35), matSkin);
+    head.position.y = 4.95;
+    head.castShadow = true;
+    root.add(head);
+
+
+    // Simple Roblox Eyes
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+    const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.25, 0.1), eyeMat);
+    eyeL.position.set(-0.28, 5.05, 0.68);
+    const eyeR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.25, 0.1), eyeMat);
+    eyeR.position.set(0.28, 5.05, 0.68);
+    root.add(eyeL, eyeR);
+
+
+    // Optional Hat / Crown
+    if (hatType === 'straw') {
+        const brim = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 0.15, 16), new THREE.MeshLambertMaterial({ color: 0xfacc15 }));
+        brim.position.y = 5.65;
+        const top = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.85, 0.55, 16), new THREE.MeshLambertMaterial({ color: 0xfacc15 }));
+        top.position.y = 5.95;
+        const band = new THREE.Mesh(new THREE.CylinderGeometry(0.86, 0.86, 0.16, 16), new THREE.MeshLambertMaterial({ color: 0xdc2626 }));
+        band.position.y = 5.78;
+        root.add(brim, top, band);
+    } else if (hatType === 'marine') {
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.5, 1.55), new THREE.MeshLambertMaterial({ color: 0xffffff }));
+        cap.position.set(0, 5.75, 0.08);
+        const visor = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.12, 0.6), new THREE.MeshLambertMaterial({ color: 0x1d4ed8 }));
+        visor.position.set(0, 5.55, 0.85);
+        root.add(cap, visor);
+    } else if (hatType === 'boss') {
+        const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.75, 0.55, 8), new THREE.MeshLambertMaterial({ color: 0xfacc15 }));
+        crown.position.y = 5.85;
+        root.add(crown);
+    }
+
+
+    // Arms (Pivoted at shoulder)
+    const armLGroup = new THREE.Group();
+    armLGroup.position.set(-1.5, 4.0, 0);
+    const armL = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.1, 0.9), matSkin);
+    armL.position.y = -0.9;
+    armL.castShadow = true;
+    armLGroup.add(armL);
+    root.add(armLGroup);
+
+
+    const armRGroup = new THREE.Group();
+    armRGroup.position.set(1.5, 4.0, 0);
+    const armR = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.1, 0.9), matSkin);
+    armR.position.y = -0.9;
+    armR.castShadow = true;
+    armRGroup.add(armR);
+    root.add(armRGroup);
+
+
+    // Sword Mesh attached to Right Hand
+    const swordGroup = new THREE.Group();
+    swordGroup.position.set(0, -1.85, 0.4);
+    swordGroup.rotation.x = Math.PI / 2.2;
+    const hilt = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.9, 0.22), new THREE.MeshLambertMaterial({ color: 0x1e293b }));
+    const guard = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.14, 0.35), new THREE.MeshLambertMaterial({ color: 0xfacc15 }));
+    guard.position.y = 0.45;
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.2, 0.32), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.7, roughness: 0.2 }));
+    blade.position.y = 2.05;
+    swordGroup.add(hilt, guard, blade);
+    swordGroup.visible = false;
+    armRGroup.add(swordGroup);
+
+
+    // Legs (Pivoted at hip)
+    const legLGroup = new THREE.Group();
+    legLGroup.position.set(-0.52, 2.0, 0);
+    const legL = new THREE.Mesh(new THREE.BoxGeometry(0.92, 2.0, 0.95), matLegs);
+    legL.position.y = -1.0;
+    legL.castShadow = true;
+    legLGroup.add(legL);
+    root.add(legLGroup);
+
+
+    const legRGroup = new THREE.Group();
+    legRGroup.position.set(0.52, 2.0, 0);
+    const legR = new THREE.Mesh(new THREE.BoxGeometry(0.92, 2.0, 0.95), matLegs);
+    legR.position.y = -1.0;
+    legR.castShadow = true;
+    legRGroup.add(legR);
+    root.add(legRGroup);
+
+
+    // Golden Buddha / Dragon Aura Mesh (Hidden unless transformed)
+    const auraMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(3.4, 6.6, 2.6),
+        new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.28, wireframe: false })
+    );
+    auraMesh.position.y = 3.2;
+    auraMesh.visible = false;
+    root.add(auraMesh);
+
+
+    root.scale.setScalar(scale);
+
+
+    return {
+        root, torso, head, armLGroup, armRGroup, legLGroup, legRGroup,
+        swordGroup, blade, auraMesh, matTorso
+    };
+}
+
+
+const playerRig = createBlockyCharacter({
+    torsoColor: 0xdc2626,
+    legColor: 0x1d4ed8,
+    hatType: 'straw'
+});
+playerRig.root.position.set(0, 2.0, 12);
+scene.add(playerRig.root);
+
+
+// Player Sailboat Mesh
+const boatGroup = new THREE.Group();
+const hull = new THREE.Mesh(new THREE.BoxGeometry(5.5, 1.4, 10.5), new THREE.MeshLambertMaterial({ color: 0x92400e }));
+hull.position.y = 0.5;
+hull.castShadow = true;
+const deck = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.3, 9.6), new THREE.MeshLambertMaterial({ color: 0xb45309 }));
+deck.position.y = 1.25;
+const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 8.5, 8), new THREE.MeshLambertMaterial({ color: 0x78350f }));
+mast.position.set(0, 5.2, -0.5);
+const sail = new THREE.Mesh(new THREE.BoxGeometry(4.6, 4.8, 0.25), new THREE.MeshLambertMaterial({ color: 0xffffff }));
+sail.position.set(0, 6.2, -0.3);
+boatGroup.add(hull, deck, mast, sail);
+boatGroup.visible = false;
+scene.add(boatGroup);
+
+
+// --- 6. BUILD ARCHIPELAGO ISLANDS, TREES, NPCs & ENEMIES ---
+const npcs = [];
+const enemies = [];
+const projectiles = [];
+const particles = [];
+
+
+function createBlockyTree(x, y, z, leafColor = 0x16a34a) {
+    const g = new THREE.Group();
+    const trunk = new THREE.Mesh(new THREE.BoxGeometry(1.4, 6.5, 1.4), new THREE.MeshLambertMaterial({ color: 0x78350f }));
+    trunk.position.y = 3.25;
+    trunk.castShadow = true;
+    const leaves1 = new THREE.Mesh(new THREE.BoxGeometry(5.5, 3.2, 5.5), new THREE.MeshLambertMaterial({ color: leafColor }));
+    leaves1.position.y = 7.2;
+    leaves1.castShadow = true;
+    const leaves2 = new THREE.Mesh(new THREE.BoxGeometry(3.6, 2.4, 3.6), new THREE.MeshLambertMaterial({ color: leafColor }));
+    leaves2.position.y = 9.4;
+    g.add(trunk, leaves1, leaves2);
+    g.position.set(x, y, z);
+    scene.add(g);
+}
+
+
+ISLANDS.forEach((isl) => {
+    const group = new THREE.Group();
+    group.position.set(isl.x, 0, isl.z);
+
+
+    // Beach Base Cylinder
+    const beach = new THREE.Mesh(
+        new THREE.CylinderGeometry(isl.radius, isl.radius + 5, 2.2, 24),
+        new THREE.MeshLambertMaterial({ color: isl.sandColor })
+    );
+    beach.position.y = 0.9;
+    beach.receiveShadow = true;
+    group.add(beach);
+
+
+    // Grass / Snow Top Plateau
+    const grass = new THREE.Mesh(
+        new THREE.CylinderGeometry(isl.radius * 0.84, isl.radius * 0.9, 1.4, 24),
+        new THREE.MeshLambertMaterial({ color: isl.grassColor })
+    );
+    grass.position.y = 2.0;
+    grass.receiveShadow = true;
+    group.add(grass);
+
+
+    // Elevated Hill / Temple Landmark
+    const hill = new THREE.Mesh(
+        new THREE.BoxGeometry(isl.radius * 0.45, 5.5, isl.radius * 0.45),
+        new THREE.MeshLambertMaterial({ color: isl.id === 'marine' ? 0xe2e8f0 : isl.grassColor })
+    );
+    hill.position.set(0, 4.5, -isl.radius * 0.35);
+    hill.castShadow = true;
+    hill.receiveShadow = true;
+    group.add(hill);
+
+
+    scene.add(group);
+
+
+    // Decorative Blocky Trees around island perimeter
+    for (let t = 0; t < 7; t++) {
+        const ang = (t / 7) * Math.PI * 2 + 0.4;
+        const dist = isl.radius * 0.68;
+        createBlockyTree(
+            isl.x + Math.cos(ang) * dist,
+            2.5,
+            isl.z + Math.sin(ang) * dist,
+            isl.id === 'frozen' ? 0xbae6fd : 0x16a34a
+        );
+    }
+
+
+    // Quest Giver NPC near island spawn
+    const qNpcRig = createBlockyCharacter({
+        torsoColor: 0x0284c7,
+        legColor: 0x0f172a,
+        hatType: 'marine'
+    });
+    const qX = isl.x - 6;
+    const qZ = isl.z + isl.radius * 0.45;
+    qNpcRig.root.position.set(qX, 2.7, qZ);
+    scene.add(qNpcRig.root);
+    npcs.push({
+        type: 'quest',
+        name: isl.quest.npcName,
+        sub: `[Lv.${isl.quest.recLv}+] Quest`,
+        island: isl,
+        quest: isl.quest,
+        pos: new THREE.Vector3(qX, 2.7, qZ),
+        rig: qNpcRig
+    });
+
+
+    // Blox Fruit Gacha / Dealer NPC (if island has one)
+    if (isl.hasGacha) {
+        const gNpcRig = createBlockyCharacter({
+            torsoColor: 0x7c3aed,
+            legColor: 0x1e1b4b,
+            hatType: 'straw'
+        });
+        const gX = isl.x + 7;
+        const gZ = isl.z + isl.radius * 0.45;
+        gNpcRig.root.position.set(gX, 2.7, gZ);
+        scene.add(gNpcRig.root);
+        npcs.push({
+            type: 'gacha',
+            name: 'Blox Fruit Gacha',
+            sub: 'Roll / Buy Fruits',
+            island: isl,
+            pos: new THREE.Vector3(gX, 2.7, gZ),
+            rig: gNpcRig
+        });
+    }
+
+
+    // Spawn Enemies & Bosses for this Island
+    isl.enemies.forEach((tmpl) => {
+        for (let i = 0; i < tmpl.count; i++) {
+            const ang = (i / Math.max(1, tmpl.count)) * Math.PI * 2;
+            const spawnDist = tmpl.isBoss ? 0 : isl.radius * 0.45;
+            const sx = isl.x + Math.cos(ang) * spawnDist + (tmpl.isBoss ? 0 : (Math.random() - 0.5) * 8);
+            const sz = isl.z + (tmpl.isBoss ? -isl.radius * 0.35 : Math.sin(ang) * spawnDist - 6);
+            const sy = tmpl.isBoss ? 7.25 : 2.7;
+
+
+            const rig = createBlockyCharacter({
+                torsoColor: tmpl.color,
+                legColor: 0x1e293b,
+                scale: tmpl.isBoss ? 1.55 : 1.0,
+                isBoss: tmpl.isBoss,
+                hatType: tmpl.isBoss ? 'boss' : 'none'
+            });
+            rig.root.position.set(sx, sy, sz);
+            scene.add(rig.root);
+
+
+            enemies.push({
+                id: `${isl.id}_${tmpl.type}_${i}`,
+                island: isl,
+                type: tmpl.type,
+                level: tmpl.level,
+                hp: tmpl.maxHp,
+                maxHp: tmpl.maxHp,
+                dmg: tmpl.dmg,
+                xp: tmpl.xp,
+                beli: tmpl.beli,
+                isBoss: tmpl.isBoss,
+                spawnPos: new THREE.Vector3(sx, sy, sz),
+                pos: new THREE.Vector3(sx, sy, sz),
+                vel: new THREE.Vector3(),
+                rig,
+                dead: false,
+                respawnTimer: 0,
+                attackCooldown: 0,
+                freezeTimer: 0,
+                animPhase: Math.random() * 6
+            });
+        }
+    });
+});
+
+
+// --- 7. INPUT HANDLING (KEYBOARD, MOUSE CAMERA, TOUCH) ---
+const keys = {};
+let camYaw = 0;
+let camPitch = 0.34;
+let camDist = 20;
+let isRightDragging = false;
+let prevMouseX = 0;
+let prevMouseY = 0;
+
+
+window.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+    keys[k] = true;
+    if (!state.started) return;
+
+
+    if (k === '1') equipSlot(1);
+    if (k === '2') equipSlot(2);
+    if (k === '3') equipSlot(3);
+    if (k === ' ') { e.preventDefault(); performJump(); }
+    if (k === 'shift') performDash();
+    if (k === 'e') performBasicAttack();
+    if (k === 'f') interactNearestNPC();
+    if (k === 'b') toggleBoat();
+    if (k === 'm') toggleModal('stats-modal');
+    if (k === 'i') toggleModal('items-modal');
+    if (k === 'z') useFruitSkill(0);
+    if (k === 'x') useFruitSkill(1);
+    if (k === 'c') useFruitSkill(2);
+    if (k === 'v') useFruitSkill(3);
+    if (k === 'escape') closeAllModals();
+});
+
+
+window.addEventListener('keyup', (e) => {
+    keys[e.key.toLowerCase()] = false;
+});
+
+
+canvas.addEventListener('mousedown', (e) => {
+    if (!state.started) return;
+    if (e.button === 2 || e.button === 1) {
+        isRightDragging = true;
+        prevMouseX = e.clientX;
+        prevMouseY = e.clientY;
+    } else if (e.button === 0) {
+        performBasicAttack();
+    }
+});
+
+
+window.addEventListener('mousemove', (e) => {
+    if (!isRightDragging) return;
+    const dx = e.clientX - prevMouseX;
+    const dy = e.clientY - prevMouseY;
+    prevMouseX = e.clientX;
+    prevMouseY = e.clientY;
+    camYaw -= dx * 0.0065;
+    camPitch = Math.max(0.1, Math.min(1.25, camPitch + dy * 0.0055));
+});
+
+
+window.addEventListener('mouseup', () => { isRightDragging = false; });
+canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+
+canvas.addEventListener('wheel', (e) => {
+    camDist = Math.max(10, Math.min(38, camDist + e.deltaY * 0.015));
+}, { passive: true });
+
+
+// Touch drag on canvas to rotate camera smoothly on mobile
+let touchStartX = 0, touchStartY = 0;
+canvas.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 1) {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+    }
+}, { passive: true });
+
+
+canvas.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 1) {
+        const dx = e.touches[0].clientX - touchStartX;
+        const dy = e.touches[0].clientY - touchStartY;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        camYaw -= dx * 0.008;
+        camPitch = Math.max(0.12, Math.min(1.2, camPitch + dy * 0.006));
+    }
+}, { passive: true });
+
+
+window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+
+// --- 8. PLAYER MOVEMENT, PHYSICS & ISLAND GROUND DETECTION ---
+const playerVel = new THREE.Vector3();
+let playerOnGround = false;
+let attackSwingTimer = 0;
+
+
+function getTerrainHeightAt(x, z) {
+    let maxH = -2.0; // Ocean floor depth
+    for (const isl of ISLANDS) {
+        const dist = Math.hypot(x - isl.x, z - isl.z);
+        if (dist <= isl.radius + 2.5) {
+            maxH = Math.max(maxH, 2.7);
+            // Hill / Temple box check
+            const hx = Math.abs(x - isl.x);
+            const hz = Math.abs(z - (isl.z - isl.radius * 0.35));
+            const halfW = isl.radius * 0.225;
+            if (hx <= halfW && hz <= halfW) {
+                maxH = Math.max(maxH, 7.25);
+            }
+        }
+    }
+    return maxH;
+}
+
+
+function getCurrentIsland(x, z) {
+    for (const isl of ISLANDS) {
+        if (Math.hypot(x - isl.x, z - isl.z) <= isl.radius + 14) {
+            return isl;
+        }
+    }
+    return null;
+}
+
+
+function performJump() {
+    if (state.inBoat) return;
+    if (state.isFlying) {
+        playerVel.y = 18;
+        return;
+    }
+    if (playerOnGround) {
+        playerVel.y = 22;
+        playerOnGround = false;
+        state.jumpsUsed = 1;
+        spawnBurst(playerRig.root.position, 0xffffff, 8, 4);
+    } else if (state.jumpsUsed < 4 && state.energy >= 8) {
+        // Geppo (Sky Walk)
+        state.energy -= 8;
+        playerVel.y = 20;
+        state.jumpsUsed++;
+        SoundFX.play('dash');
+        spawnRingEffect(playerRig.root.position, 0x38bdf8, 3.2);
+    }
+}
+
+
+function performDash() {
+    if (state.dashCooldown > 0 || state.energy < 12) return;
+    state.energy -= 12;
+    state.dashCooldown = 1.1;
+    SoundFX.play('dash');
+
+
+    const forward = new THREE.Vector3(-Math.sin(camYaw), 0, -Math.cos(camYaw));
+    playerRig.root.position.addScaledVector(forward, state.inBoat ? 14 : 11);
+    spawnBurst(playerRig.root.position, 0x7dd3fc, 12, 8);
+}
+
+
+function toggleBoat() {
+    if (state.inBoat) {
+        state.inBoat = false;
+        boatGroup.visible = false;
+        playerRig.root.position.y += 2.5;
+        playerVel.y = 12;
+        showToast('Exited Boat');
+    } else {
+        state.inBoat = true;
+        state.isFlying = false;
+        boatGroup.visible = true;
+        playerRig.root.position.y = 1.6;
+        boatGroup.position.copy(playerRig.root.position);
+        boatGroup.position.y = 0.2;
+        showToast('⛵ Boat Summoned! Sail across the sea!');
+    }
+}
+
+
+// --- 9. COMBAT, BLOX FRUIT ABILITIES & VISUAL EFFECTS ---
+function getMeleeDamage() {
+    const factionBonus = state.faction === 'Pirate' ? 1.1 : 1.0;
+    const buddhaBonus = state.transformed === 'buddha' ? 1.6 : 1.0;
+    return Math.round((10 + state.stats.Melee * 5.5) * factionBonus * buddhaBonus);
+}
+
+
+function getSwordDamage() {
+    const sw = SWORDS[state.equippedSword] || SWORDS.Katana;
+    return Math.round(12 + sw.dmgBonus + state.stats.Sword * 6.0);
+}
+
+
+function getFruitDamage(mult) {
+    return Math.round((14 + state.stats.Fruit * 7.2) * mult);
+}
+
+
+function performBasicAttack() {
+    const now = performance.now() / 1000;
+    if (now - state.lastAttackTime < 0.34) return;
+    state.lastAttackTime = now;
+    attackSwingTimer = 0.25;
+    state.comboStep = (state.comboStep + 1) % 4;
+
+
+    const pPos = playerRig.root.position;
+    const facing = new THREE.Vector3(Math.sin(playerRig.root.rotation.y), 0, Math.cos(playerRig.root.rotation.y));
+    const hitCenter = pPos.clone().addScaledVector(facing, state.transformed === 'buddha' ? 5.5 : 3.2);
+
+
+    let dmg = 10;
+    let range = state.transformed === 'buddha' ? 8.5 : 4.8;
+    let fxColor = 0xffffff;
+
+
+    if (state.equippedSlot === 2) {
+        dmg = getSwordDamage();
+        fxColor = SWORDS[state.equippedSword].color;
+        SoundFX.play('sword');
+        spawnSlashArc(hitCenter, playerRig.root.rotation.y, fxColor);
+    } else if (state.equippedSlot === 3 && state.activeFruit) {
+        // M1 Fruit click attack
+        const fData = BLOX_FRUITS[state.activeFruit];
+        dmg = getFruitDamage(0.85);
+        fxColor = fData.color;
+        SoundFX.play(state.activeFruit.toLowerCase());
+        spawnBurst(hitCenter, fxColor, 10, 7);
+    } else {
+        dmg = getMeleeDamage();
+        fxColor = state.transformed === 'buddha' ? 0xfacc15 : 0xfbbf24;
+        SoundFX.play('punch');
+        spawnBurst(hitCenter, fxColor, 8, 6);
+    }
+
+
+    // Critical 4th combo hit
+    if (state.comboStep === 3) dmg = Math.round(dmg * 1.35);
+
+
+    damageEnemiesInRadius(hitCenter, range, dmg, fxColor, 0);
+}
+
+
+function useFruitSkill(index) {
+    if (!state.activeFruit) {
+        showToast('Equip a Blox Fruit in slot [3] first!');
+        return;
+    }
+    if (state.equippedSlot !== 3) equipSlot(3);
+
+
+    const fruit = BLOX_FRUITS[state.activeFruit];
+    const skill = fruit.skills[index];
+    if (!skill) return;
+
+
+    if (state.skillCooldowns[index] > 0) {
+        showToast(`{state.skillCooldowns[index].toFixed(1)}s)`);
+        return;
+    }
+
+
+    // Toggle off Flight if already flying
+    if (skill.type === 'flight' && state.isFlying) {
+        state.isFlying = false;
+        showToast('Landed from Flight');
+        return;
+    }
+
+
+    if (state.energy < skill.cost) {
+        showToast('Not enough Energy!');
+        return;
+    }
+
+
+    state.energy -= skill.cost;
+    state.skillCooldowns[index] = skill.cd;
+    attackSwingTimer = 0.35;
+
+
+    const soundKey = state.activeFruit.toLowerCase();
+    SoundFX.play(soundKey);
+
+
+    const pPos = playerRig.root.position.clone();
+    const forward = new THREE.Vector3(-Math.sin(camYaw), 0, -Math.cos(camYaw)).normalize();
+    playerRig.root.rotation.y = Math.atan2(forward.x, forward.z);
+
+
+    if (skill.type === 'flight') {
+        state.isFlying = true;
+        state.inBoat = false;
+        boatGroup.visible = false;
+        playerVel.y = 14;
+        showToast(`🕊️ {skill.key}] again to land.`);
+        spawnRingEffect(pPos, fruit.color, 5);
+        return;
+    }
+
+
+    if (skill.type === 'transform_buddha') {
+        state.transformed = state.transformed === 'buddha' ? null : 'buddha';
+        applyTransformationVisuals();
+        spawnRingEffect(pPos, 0xfacc15, 9);
+        showToast(state.transformed ? '🗽 BUDDHA AWAKENED! Huge Hitbox & Defense!' : 'Reverted to Human Form');
+        return;
+    }
+
+
+    if (skill.type === 'transform_dragon') {
+        state.transformed = state.transformed === 'dragon' ? null : 'dragon';
+        applyTransformationVisuals();
+        const dmg = getFruitDamage(skill.mult);
+        damageEnemiesInRadius(pPos, 14, dmg, fruit.color, 0);
+        spawnRingEffect(pPos, 0xef4444, 12);
+        showToast(state.transformed ? '🐉 DRAGON FORM UNLEASHED!' : 'Reverted to Human Form');
+        return;
+    }
+
+
+    const dmg = getFruitDamage(skill.mult);
+
+
+    if (skill.type === 'projectile') {
+        const mesh = new THREE.Mesh(
+            new THREE.SphereGeometry(skill.radius * 0.42, 12, 12),
+            new THREE.MeshBasicMaterial({ color: fruit.color })
+        );
+        mesh.position.copy(pPos).add(new THREE.Vector3(0, 3.2, 0)).addScaledVector(forward, 2.5);
+        scene.add(mesh);
+
+
+        projectiles.push({
+            mesh,
+            vel: forward.clone().multiplyScalar(skill.speed),
+            dmg,
+            radius: skill.radius,
+            color: fruit.color,
+            freeze: skill.freeze || 0,
+            life: 1.4
+        });
+    } else if (skill.type === 'aoe') {
+        const targetCenter = pPos.clone().addScaledVector(forward, skill.radius * 0.45);
+        spawnRingEffect(targetCenter, fruit.color, skill.radius);
+        spawnBurst(targetCenter, fruit.color, 26, 15);
+        damageEnemiesInRadius(targetCenter, skill.radius, dmg, fruit.color, skill.freeze || 0);
+    }
+}
+
+
+function applyTransformationVisuals() {
+    if (state.transformed === 'buddha') {
+        playerRig.root.scale.setScalar(2.35);
+        playerRig.auraMesh.visible = true;
+        playerRig.auraMesh.material.color.setHex(0xfacc15);
+    } else if (state.transformed === 'dragon') {
+        playerRig.root.scale.setScalar(1.85);
+        playerRig.auraMesh.visible = true;
+        playerRig.auraMesh.material.color.setHex(0xef4444);
+    } else {
+        playerRig.root.scale.setScalar(1.0);
+        playerRig.auraMesh.visible = false;
+    }
+}
+
+
+function damageEnemiesInRadius(center, radius, dmg, colorHex, freezeDuration) {
+    let hitCount = 0;
+    for (const en of enemies) {
+        if (en.dead) continue;
+        const dist = en.pos.distanceTo(center);
+        if (dist <= radius + (en.isBoss ? 2.2 : 1.2)) {
+            hitCount++;
+            en.hp -= dmg;
+            if (freezeDuration > 0) {
+                en.freezeTimer = freezeDuration;
+            }
+            // Knockback
+            const push = en.pos.clone().sub(center).setY(0).normalize();
+            en.pos.addScaledVector(push, en.isBoss ? 0.6 : 1.8);
+
+
+            spawnDamageNumber(en.pos, dmg, `#${colorHex.toString(16).padStart(6, '0')}`);
+            spawnBurst(en.pos.clone().add(new THREE.Vector3(0, 3, 0)), colorHex, 8, 7);
+
+
+            if (en.hp <= 0) {
+                handleEnemyDefeated(en);
+            }
+        }
+    }
+    return hitCount;
+}
+
+
+function handleEnemyDefeated(en) {
+    en.dead = true;
+    en.hp = 0;
+    en.respawnTimer = en.isBoss ? 14 : 7;
+    en.rig.root.visible = false;
+
+
+    spawnBurst(en.pos.clone().add(new THREE.Vector3(0, 3, 0)), 0xfacc15, 22, 12);
+    gainXP(en.xp);
+    state.beli += en.beli;
+    if (en.isBoss) state.bounty += en.level * 250;
+
+
+    // Update Active Quest progress
+    if (state.activeQuest && state.activeQuest.targetType === en.type) {
+        state.activeQuest.progress++;
+        if (state.activeQuest.progress >= state.activeQuest.targetCount) {
+            const q = state.activeQuest;
+            state.beli += q.rewardBeli;
+            gainXP(q.rewardXP);
+            SoundFX.play('levelup');
+            showToast(`🎉 QUEST COMPLETE! +${q.rewardXP} XP!`);
+            state.activeQuest = null;
+        }
+    }
+    updateHUD();
+}
+
+
+function gainXP(amount) {
+    state.xp += amount;
+    while (state.xp >= state.maxXp) {
+        state.xp -= state.maxXp;
+        state.level++;
+        state.maxXp = Math.round(100 * Math.pow(1.16, state.level - 1));
+        state.statPoints += 3;
+        recalcMaxStats(true);
+        SoundFX.play('levelup');
+        spawnRingEffect(playerRig.root.position, 0xfacc15, 8);
+        showToast(`⭐ LEVEL UP! You are now Level ${state.level}! (+3 Stat Points)`);
+    }
+}
+
+
+function recalcMaxStats(healFull = false) {
+    const factionHpMult = state.faction === 'Marine' ? 1.1 : 1.0;
+    state.maxHp = Math.round((100 + state.stats.Defense * 22) * factionHpMult);
+    state.maxEnergy = Math.round(100 + state.stats.Fruit * 12 + state.stats.Melee * 8);
+    if (healFull) {
+        state.hp = state.maxHp;
+        state.energy = state.maxEnergy;
+    }
+}
+
+
+// --- 10. PARTICLE & SLASH VISUAL EFFECTS ---
+function spawnBurst(pos, color, count = 10, speed = 8) {
+    const geo = new THREE.BoxGeometry(0.45, 0.45, 0.45);
+    const mat = new THREE.MeshBasicMaterial({ color });
+    for (let i = 0; i < count; i++) {
+        const m = new THREE.Mesh(geo, mat);
+        m.position.copy(pos);
+        scene.add(m);
+        particles.push({
+            mesh: m,
+            vel: new THREE.Vector3(
+                (Math.random() - 0.5) * speed * 2,
+                Math.random() * speed + 2,
+                (Math.random() - 0.5) * speed * 2
+            ),
+            life: 0.45 + Math.random() * 0.25,
+            isRing: false
+        });
+    }
+}
+
+
+function spawnRingEffect(pos, color, maxRadius) {
+    const geo = new THREE.RingGeometry(0.5, 1.4, 24);
+    const mat = new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, transparent: true, opacity: 0.85 });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.copy(pos);
+    mesh.position.y += 0.4;
+    scene.add(mesh);
+    particles.push({
+        mesh,
+        vel: new THREE.Vector3(),
+        life: 0.45,
+        maxLife: 0.45,
+        isRing: true,
+        targetScale: maxRadius
+    });
+}
+
+
+function spawnSlashArc(pos, yaw, color) {
+    const geo = new THREE.BoxGeometry(4.2, 0.22, 1.4);
+    const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85 });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.copy(pos);
+    mesh.position.y += 2.8;
+    mesh.rotation.y = yaw;
+    scene.add(mesh);
+    particles.push({
+        mesh,
+        vel: new THREE.Vector3(0, 1.5, 0),
+        life: 0.22,
+        isRing: false
+    });
+}
+
+
+// --- 11. 3D PROJECTED DAMAGE NUMBERS & ENTITY HEALTHBARS ---
+const overlaysContainer = document.getElementById('world-overlays');
+const entityLabels = new Map();
+
+
+function spawnDamageNumber(worldPos, dmg, color = '#facc15') {
+    const vec = worldPos.clone().add(new THREE.Vector3((Math.random() - 0.5) * 1.5, 5.5, 0));
+    vec.project(camera);
+    if (vec.z > 1) return;
+
+
+    const x = (vec.x * 0.5 + 0.5) * window.innerWidth;
+    const y = (-vec.y * 0.5 + 0.5) * window.innerHeight;
+
+
+    const el = document.createElement('div');
+    el.className = 'dmg-float text-outline-sm text-lg sm:text-xl';
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    el.style.color = color;
+    el.textContent = `-${dmg}`;
+    overlaysContainer.appendChild(el);
+    setTimeout(() => el.remove(), 950);
+}
+
+
+function updateWorldOverlays() {
+    // NPC labels
+    npcs.forEach((npc, idx) => {
+        const key = `npc_${idx}`;
+        let el = entityLabels.get(key);
+        if (!el) {
+            el = document.createElement('div');
+            el.className = 'entity-tag';
+            el.innerHTML = `
+                <div class="px-2 py-0.5 rounded-lg bg-slate-950/80 border border-amber-400/50 text-[11px] font-roblox font-bold text-amber-300 shadow">
+                    ${npc.name}
+                </div>
+                <div class="text-[9px] text-white font-bold text-outline-sm">${npc.sub}</div>
+            `;
+            overlaysContainer.appendChild(el);
+            entityLabels.set(key, el);
+        }
+
+
+        const worldPos = npc.pos.clone().add(new THREE.Vector3(0, 6.8, 0));
+        const dist = worldPos.distanceTo(camera.position);
+        worldPos.project(camera);
+        if (worldPos.z > 1 || dist > 95) {
+            el.style.display = 'none';
+        } else {
+            el.style.display = 'block';
+            el.style.left = `${(worldPos.x * 0.5 + 0.5) * window.innerWidth}px`;
+            el.style.top = `${(-worldPos.y * 0.5 + 0.5) * window.innerHeight}px`;
+        }
+    });
+
+
+    // Enemy floating overhead Level + Name + HP Bar
+    enemies.forEach((en) => {
+        let el = entityLabels.get(en.id);
+        if (!el) {
+            el = document.createElement('div');
+            el.className = 'entity-tag';
+            el.innerHTML = `
+                <div class="text-[11px] font-roblox font-bold text-white text-outline-sm">
+                    <span class="{en.level}]</span> ${en.type}
+                </div>
+                <div class="w-20 h-2 bg-slate-950/90 rounded-full overflow-hidden border border-black mx-auto mt-0.5">
+                    <div class="hp-fill h-full bg-rose-500 transition-all duration-100" style="width: 100%"></div>
+                </div>
+            `;
+            overlaysContainer.appendChild(el);
+            entityLabels.set(en.id, el);
+        }
+
+
+        if (en.dead) {
+            el.style.display = 'none';
+            return;
+        }
+
+
+        const headHeight = en.isBoss ? 10.2 : 6.7;
+        const worldPos = en.pos.clone().add(new THREE.Vector3(0, headHeight, 0));
+        const dist = worldPos.distanceTo(camera.position);
+        worldPos.project(camera);
+
+
+        if (worldPos.z > 1 || dist > 105) {
+            el.style.display = 'none';
+        } else {
+            el.style.display = 'block';
+            el.style.left = `${(worldPos.x * 0.5 + 0.5) * window.innerWidth}px`;
+            el.style.top = `${(-worldPos.y * 0.5 + 0.5) * window.innerHeight}px`;
+            const pct = Math.max(0, (en.hp / en.maxHp) * 100);
+            el.querySelector('.hp-fill').style.width = `${pct}%`;
+        }
+    });
+}
+
+
+// --- 12. UI MODALS, GACHA ROLLER, INVENTORY & QUESTS ---
+function startGame(faction) {
+    SoundFX.init();
+    SoundFX.play('levelup');
+    state.faction = faction;
+    state.started = true;
+
+
+    if (faction === 'Marine') {
+        playerRig.matTorso.color.setHex(0x2563eb);
+    } else {
+        playerRig.matTorso.color.setHex(0xdc2626);
+    }
+
+
+    recalcMaxStats(true);
+    document.getElementById('start-screen').classList.add('hidden');
+    document.getElementById('hud').classList.remove('hidden');
+    updateHUD();
+    showToast(`Welcome, ${faction}! Check your Inventory [I] to eat your starter Flame Fruit!`);
+}
+
+
+function equipSlot(slot) {
+    SoundFX.play('ui');
+    state.equippedSlot = slot;
+    [1, 2, 3].forEach((s) => {
+        const el = document.getElementById(`hotbar-${s}`);
+        el.classList.toggle('border-amber-400', s === slot);
+        el.classList.toggle('border-slate-600', s !== slot);
+    });
+
+
+    // Show/hide sword in character hand
+    playerRig.swordGroup.visible = (slot === 2);
+    if (slot === 2 && SWORDS[state.equippedSword]) {
+        playerRig.blade.material.color.setHex(SWORDS[state.equippedSword].color);
+    }
+
+
+    // Show/hide Blox Fruit Z/X/C/V bar
+    const skillsBar = document.getElementById('fruit-skills-bar');
+    if (slot === 3 && state.activeFruit) {
+        skillsBar.classList.remove('hidden');
+        const fruit = BLOX_FRUITS[state.activeFruit];
+        fruit.skills.forEach((sk, idx) => {
+            document.getElementById(`skill-name-${idx}`).textContent = sk.name;
+        });
+    } else {
+        skillsBar.classList.add('hidden');
+    }
+}
+
+
+function toggleModal(modalId) {
+    SoundFX.play('ui');
+    const target = document.getElementById(modalId);
+    const wasHidden = target.classList.contains('hidden');
+    closeAllModals();
+    if (wasHidden) {
+        target.classList.remove('hidden');
+        if (modalId === 'stats-modal') renderStatsModal();
+        if (modalId === 'items-modal') renderItemsModal();
+        if (modalId === 'map-modal') renderMapModal();
+    }
+}
+
+
+function closeAllModals() {
+    ['stats-modal', 'items-modal', 'gacha-modal', 'quest-modal', 'map-modal'].forEach((id) => {
+        document.getElementById(id).classList.add('hidden');
+    });
+}
+
+
+function renderStatsModal() {
+    document.getElementById('modal-stat-points').textContent = state.statPoints;
+    const container = document.getElementById('stats-list');
+    const definitions = [
+        { key: 'Melee', label: '👊 Melee', desc: `Basic Punch DMG: ${getMeleeDamage()}` },
+        { key: 'Defense', label: '🛡️ Defense', desc: `Max Health: ${state.maxHp} HP` },
+        { key: 'Sword', label: '⚔️ Sword', desc: `Sword Slash DMG: ${getSwordDamage()}` },
+        { key: 'Fruit', label: '🍎 Blox Fruit', desc: `Max Energy: ${state.maxEnergy} EN` }
+    ];
+
+
+    container.innerHTML = definitions.map((d) => `
+        <div class="flex items-center justify-between bg-slate-900/90 p-3 rounded-2xl border border-white/10">
+            <div>
+                <div class="font-roblox text-white text-sm font-bold">{state.stats[d.key]}</span></div>
+                <div class="text-[11px] text-slate-400">${d.desc}</div>
+            </div>
+            <button onclick="addStatPoint('${d.key}')" ${state.statPoints <= 0 ? 'disabled' : ''}
+                class="rbx-btn px-3.5 py-2 rounded-xl font-roblox font-bold text-sm ${state.statPoints > 0 ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-600 cursor-not-allowed'}">
+                +1
+            </button>
+        </div>
+    `).join('');
+}
+
+
+function addStatPoint(key) {
+    if (state.statPoints <= 0) return;
+    SoundFX.play('ui');
+    state.statPoints--;
+    state.stats[key]++;
+    recalcMaxStats(false);
+    renderStatsModal();
+    updateHUD();
+}
+
+
+function renderItemsModal() {
+    const fruitsContainer = document.getElementById('inv-fruits-list');
+    if (state.storedFruits.length === 0) {
+        fruitsContainer.innerHTML = `<div class="col-span-full text-xs text-slate-400 bg-slate-900/60 p-3 rounded-xl">No stored fruits. Visit the Blox Fruit Gacha NPC!</div>`;
+    } else {
+        fruitsContainer.innerHTML = state.storedFruits.map((fKey, idx) => {
+            const f = BLOX_FRUITS[fKey];
+            return `
+                <button onclick="eatStoredFruit(${idx})" class="rbx-btn bg-slate-900/90 hover:bg-purple-950/60 p-3 rounded-2xl border border-purple-400/40 text-left">
+                    <div class="text-2xl mb-1">${f.icon}</div>
+                    <div class="font-roblox text-xs font-bold text-white">${f.name} Fruit</div>
+                    <div class="text-[10px] text-amber-300 font-semibold">${f.rarity} • Eat</div>
+                </button>
+            `;
+        }).join('');
+    }
+
+
+    const swordsContainer = document.getElementById('inv-swords-list');
+    swordsContainer.innerHTML = state.ownedSwords.map((sKey) => {
+        const sw = SWORDS[sKey];
+        const equipped = state.equippedSword === sKey;
+        return `
+            <button onclick="selectSword('${sKey}')" class="rbx-btn bg-slate-900/90 p-3 rounded-2xl border ${equipped ? 'border-emerald-400' : 'border-white/15'} text-left">
+                <div class="text-xl mb-1">⚔️</div>
+                <div class="font-roblox text-xs font-bold text-white">${sw.name}</div>
+                <div class="text-[10px] {equipped ? 'Equipped' : `+${sw.dmgBonus} Base DMG`}</div>
+            </button>
+        `;
+    }).join('');
+}
+
+
+function eatStoredFruit(index) {
+    const fruitName = state.storedFruits[index];
+    if (!fruitName) return;
+    state.storedFruits.splice(index, 1);
+    state.activeFruit = fruitName;
+    state.transformed = null;
+    state.isFlying = false;
+    applyTransformationVisuals();
+
+
+    SoundFX.play('levelup');
+    equipSlot(3);
+    renderItemsModal();
+    updateHUD();
+    showToast(`🍎 You ate the ${fruitName} Fruit! Press Z, X, C, V to unleash abilities!`);
+}
+
+
+function selectSword(sKey) {
+    SoundFX.play('ui');
+    state.equippedSword = sKey;
+    equipSlot(2);
+    renderItemsModal();
+    updateHUD();
+}
+
+
+function openGachaModal() {
+    SoundFX.play('ui');
+    closeAllModals();
+    document.getElementById('gacha-modal').classList.remove('hidden');
+
+
+    const stockList = document.getElementById('dealer-stock-list');
+    let html = '';
+
+
+    // Blox Fruits Stock
+    Object.values(BLOX_FRUITS).forEach((f) => {
+        html += `
+            <div class="flex items-center justify-between bg-slate-900/90 p-2.5 rounded-2xl border border-white/10">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">${f.icon}</span>
+                    <div>
+                        <div class="font-roblox text-xs font-bold text-white">{f.rarity})</span></div>
+                        <div class="text-[10px] text-slate-400">${f.type} Fruit</div>
+                    </div>
+                </div>
+                <button onclick="buyStockFruit('${f.name}')" class="rbx-btn px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-roblox font-bold text-xs">
+                    $${f.price}
+                </button>
+            </div>
+        `;
+    });
+
+
+    // Swords Stock
+    Object.values(SWORDS).forEach((sw) => {
+        if (sw.price === 0) return;
+        const owned = state.ownedSwords.includes(sw.name);
+        html += `
+            <div class="flex items-center justify-between bg-slate-900/90 p-2.5 rounded-2xl border border-sky-400/20">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">⚔️</span>
+                    <div>
+                        <div class="font-roblox text-xs font-bold text-white">${sw.name} Sword</div>
+                        <div class="text-[10px] text-sky-300">+${sw.dmgBonus} Base DMG</div>
+                    </div>
+                </div>
+                <button onclick="buySword('${sw.name}')" ${owned ? 'disabled' : ''} class="rbx-btn px-3 py-1.5 rounded-xl font-roblox font-bold text-xs ${owned ? 'bg-slate-700 text-slate-400' : 'bg-sky-400 text-slate-950'}">
+                    ${owned ? 'Owned' : `$${sw.price}`}
+                </button>
+            </div>
+        `;
+    });
+
+
+    stockList.innerHTML = html;
+}
+
+
+function rollGachaFruit() {
+    const cost = 400;
+    if (state.beli < cost) {
+        showToast('Not enough Beli! Defeat enemies or complete quests.');
+        return;
+    }
+    state.beli -= cost;
+
+
+    // Weighted random selection
+    const pool = Object.values(BLOX_FRUITS);
+    const totalWeight = pool.reduce((acc, f) => acc + f.weight, 0);
+    let r = Math.random() * totalWeight;
+    let chosen = pool[0];
+    for (const f of pool) {
+        if (r < f.weight) { chosen = f; break; }
+        r -= f.weight;
+    }
+
+
+    state.storedFruits.push(chosen.name);
+    SoundFX.play('levelup');
+    updateHUD();
+    showToast(`🎲 GACHA ROLL: You rolled the ${chosen.icon} {chosen.rarity}) Fruit! Stored in Inventory [I]!`);
+}
+
+
+function buyStockFruit(fruitName) {
+    const f = BLOX_FRUITS[fruitName];
+    if (state.beli < f.price) {
+        showToast(`Need $${f.price} Beli to buy ${f.name}!`);
+        return;
+    }
+    state.beli -= f.price;
+    state.storedFruits.push(f.name);
+    SoundFX.play('levelup');
+    updateHUD();
+    showToast(`Purchased ${f.icon} ${f.name} Fruit! Open Inventory [I] to eat it.`);
+}
+
+
+function buySword(swordName) {
+    const sw = SWORDS[swordName];
+    if (state.ownedSwords.includes(swordName) || state.beli < sw.price) {
+        showToast(`Need $${sw.price} Beli!`);
+        return;
+    }
+    state.beli -= sw.price;
+    state.ownedSwords.push(swordName);
+    selectSword(swordName);
+    openGachaModal();
+    showToast(`⚔️ Purchased & Equipped ${swordName}!`);
+}
+
+
+let pendingNPCQuest = null;
+
+
+function interactNearestNPC() {
+    if (!state.nearestNPC) return;
+    SoundFX.play('ui');
+    if (state.nearestNPC.type === 'gacha') {
+        openGachaModal();
+    } else if (state.nearestNPC.type === 'quest') {
+        pendingNPCQuest = state.nearestNPC.quest;
+        document.getElementById('qmodal-npc').textContent = pendingNPCQuest.npcName;
+        document.getElementById('qmodal-req').textContent = `Recommended Lv. ${pendingNPCQuest.recLv}+`;
+        document.getElementById('qmodal-desc').textContent = pendingNPCQuest.desc;
+        document.getElementById('qmodal-rewards').textContent = `$${pendingNPCQuest.rewardBeli} Beli • ${pendingNPCQuest.rewardXP} XP`;
+        closeAllModals();
+        document.getElementById('quest-modal').classList.remove('hidden');
+    }
+}
+
+
+function acceptCurrentNPCQuest() {
+    if (!pendingNPCQuest) return;
+    SoundFX.play('ui');
+    state.activeQuest = {
+        ...pendingNPCQuest,
+        progress: 0
+    };
+    closeAllModals();
+    updateHUD();
+    showToast(`📜 Accepted Quest: ${state.activeQuest.title}`);
+}
+
+
+function abandonQuest() {
+    state.activeQuest = null;
+    updateHUD();
+}
+
+
+function renderMapModal() {
+    const list = document.getElementById('islands-list');
+    list.innerHTML = ISLANDS.map((isl) => `
+        <div class="flex items-center justify-between bg-slate-900/90 p-3 rounded-2xl border border-white/10">
+            <div>
+                <div class="font-roblox text-sm font-bold text-white">${isl.name}</div>
+                <div class="text-xs text-amber-300 font-semibold">${isl.recLevel} • Quest: ${isl.quest.title}</div>
+            </div>
+            <button onclick="fastSailToIsland('${isl.id}')" class="rbx-btn px-3.5 py-2 rounded-xl bg-sky-500 text-slate-950 font-roblox font-bold text-xs">
+                ⛵ Sail Here
+            </button>
+        </div>
+    `).join('');
+}
+
+
+function fastSailToIsland(id) {
+    const isl = ISLANDS.find((i) => i.id === id);
+    if (!isl) return;
+    SoundFX.play('dash');
+    state.inBoat = false;
+    state.isFlying = false;
+    boatGroup.visible = false;
+    playerRig.root.position.set(isl.x, 3.0, isl.z + isl.radius * 0.55);
+    playerVel.set(0, 0, 0);
+    closeAllModals();
+    showToast(`⛵ Arrived at ${isl.name}!`);
+}
+
+
+let toastTimeout = null;
+function showToast(msg) {
+    const box = document.getElementById('toast-box');
+    box.textContent = msg;
+    box.classList.remove('hidden');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => box.classList.add('hidden'), 3400);
+}
+
+
+// --- 13. HUD SYNCHRONIZATION ---
+function updateHUD() {
+    document.getElementById('hud-beli').textContent = `$${state.beli.toLocaleString()}`;
+    document.getElementById('hud-faction-bounty').textContent = `${state.faction} • Bounty: $${state.bounty.toLocaleString()}`;
+    document.getElementById('hud-level').textContent = `Lv. ${state.level}`;
+    document.getElementById('hud-xp-text').textContent = `${state.xp} / ${state.maxXp} XP`;
+    document.getElementById('bar-xp').style.width = `${Math.min(100, (state.xp / state.maxXp) * 100)}%`;
+
+
+    document.getElementById('text-hp').textContent = `${Math.ceil(state.hp)} / ${state.maxHp}`;
+    document.getElementById('bar-hp').style.width = `${Math.max(0, (state.hp / state.maxHp) * 100)}%`;
+
+
+    document.getElementById('text-en').textContent = `${Math.ceil(state.energy)} / ${state.maxEnergy}`;
+    document.getElementById('bar-en').style.width = `${Math.max(0, (state.energy / state.maxEnergy) * 100)}%`;
+
+
+    // Stat Points Badge
+    const badge = document.getElementById('stat-points-badge');
+    if (state.statPoints > 0) {
+        badge.textContent = state.statPoints;
+        badge.classList.remove('hidden');
+    } else {
+        badge.classList.add('hidden');
+    }
+
+
+    // Hotbar Sword & Fruit Labels
+    document.getElementById('hotbar-sword-name').textContent = state.equippedSword;
+    if (state.activeFruit) {
+        const f = BLOX_FRUITS[state.activeFruit];
+        document.getElementById('hotbar-fruit-icon').textContent = f.icon;
+        document.getElementById('hotbar-fruit-name').textContent = f.name;
+        document.getElementById('hotbar-fruit-name').classList.replace('text-slate-400', 'text-amber-300');
+    }
+
+
+    // Logia Immunity Indicator
+    const logiaBadge = document.getElementById('logia-badge');
+    const isLogia = state.activeFruit && BLOX_FRUITS[state.activeFruit].type === 'Elemental';
+    logiaBadge.classList.toggle('hidden', !isLogia);
+
+
+    // Quest Tracker
+    const qTitle = document.getElementById('quest-title');
+    const qDesc = document.getElementById('quest-desc');
+    const qWrap = document.getElementById('quest-progress-wrap');
+    const qAbandon = document.getElementById('btn-abandon-quest');
+
+
+    if (state.activeQuest) {
+        qTitle.textContent = `{state.activeQuest.progress}/${state.activeQuest.targetCount})`;
+        qDesc.textContent = `Target: ${state.activeQuest.targetType}`;
+        qWrap.classList.remove('hidden');
+        qAbandon.classList.remove('hidden');
+        document.getElementById('quest-progress-bar').style.width = `${(state.activeQuest.progress / state.activeQuest.targetCount) * 100}%`;
+        document.getElementById('quest-reward-text').textContent = `Reward: $${state.activeQuest.rewardBeli} • ${state.activeQuest.rewardXP} XP`;
+    } else {
+        qTitle.textContent = 'No Active Quest';
+        qDesc.textContent = 'Talk to a Quest Giver NPC on any island!';
+        qWrap.classList.add('hidden');
+        qAbandon.classList.add('hidden');
+    }
+}
+
+
+// --- 14. MAIN SIMULATION & RENDER LOOP ---
+let lastFrameTime = performance.now();
+let waveTime = 0;
+
+
+function animate(now) {
+    requestAnimationFrame(animate);
+    const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+    lastFrameTime = now;
+    waveTime += dt;
+
+
+    // Gentle ocean wave shimmer
+    oceanMesh.position.y = Math.sin(waveTime * 1.8) * 0.14;
+
+
+    if (state.started) {
+        updatePlayer(dt);
+        updateEnemies(dt);
+        updateProjectiles(dt);
+        updateParticles(dt);
+        updateWorldOverlays();
+        updateHUD();
+    } else {
+        // Cinematic orbit around Starter Island on Start Screen
+        camYaw += dt * 0.18;
+        camera.position.set(Math.sin(camYaw) * 48, 24, Math.cos(camYaw) * 48);
+        camera.lookAt(0, 4, 0);
+    }
+
+
+    renderer.render(scene, camera);
+}
+
+
+function updatePlayer(dt) {
+    // Cooldowns & Passive Regeneration
+    if (state.dashCooldown > 0) state.dashCooldown -= dt;
+    for (let i = 0; i < 4; i++) {
+        if (state.skillCooldowns[i] > 0) {
+            state.skillCooldowns[i] = Math.max(0, state.skillCooldowns[i] - dt);
+            const cdEl = document.getElementById(`skill-cd-${i}`);
+            if (state.skillCooldowns[i] > 0) {
+                cdEl.classList.remove('hidden');
+                cdEl.textContent = state.skillCooldowns[i].toFixed(1);
+            } else {
+                cdEl.classList.add('hidden');
+            }
+        }
+    }
+
+
+    state.hp = Math.min(state.maxHp, state.hp + state.maxHp * 0.018 * dt);
+    state.energy = Math.min(state.maxEnergy, state.energy + state.maxEnergy * 0.065 * dt);
+
+
+    // Camera keyboard rotation fallback (Q / ArrowLeft, E / ArrowRight)
+    if (keys['arrowleft'] || keys['q']) camYaw += 1.9 * dt;
+    if (keys['arrowright']) camYaw -= 1.9 * dt;
+
+
+    // Movement Input Vector relative to camera yaw
+    let moveForward = 0;
+    let moveRight = 0;
+    if (keys['w'] || keys['arrowup']) moveForward += 1;
+    if (keys['s'] || keys['arrowdown']) moveForward -= 1;
+    if (keys['d']) moveRight += 1;
+    if (keys['a']) moveRight -= 1;
+
+
+    const forwardVec = new THREE.Vector3(-Math.sin(camYaw), 0, -Math.cos(camYaw));
+    const rightVec = new THREE.Vector3(Math.cos(camYaw), 0, -Math.sin(camYaw));
+    const moveDir = new THREE.Vector3()
+        .addScaledVector(forwardVec, moveForward)
+        .addScaledVector(rightVec, moveRight);
+
+
+    const isMoving = moveDir.lengthSq() > 0.001;
+    if (isMoving) {
+        moveDir.normalize();
+        const targetYaw = Math.atan2(moveDir.x, moveDir.z);
+        playerRig.root.rotation.y = targetYaw;
+    }
+
+
+    let speed = 22;
+    if (state.inBoat) speed = 44;
+    else if (state.isFlying) {
+        const isLightFlight = state.activeFruit === 'Light';
+        speed = isLightFlight ? 56 : 38;
+        state.energy = Math.max(0, state.energy - 4.5 * dt);
+        if (state.energy <= 0) {
+            state.isFlying = false;
+            showToast('Out of Energy! Flight ended.');
+        }
+        // Flight particle trail
+        if (Math.random() < 0.45) {
+            spawnBurst(playerRig.root.position.clone().add(new THREE.Vector3(0, 1.5, 0)), BLOX_FRUITS[state.activeFruit].color, 1, 3);
+        }
+    }
+
+
+    playerRig.root.position.x += moveDir.x * speed * dt;
+    playerRig.root.position.z += moveDir.z * speed * dt;
+
+
+    // Vertical Physics (Boat, Flight, or Gravity)
+    if (state.inBoat) {
+        playerRig.root.position.y = 1.6 + Math.sin(waveTime * 3) * 0.15;
+        boatGroup.position.set(playerRig.root.position.x, 0.15 + Math.sin(waveTime * 3) * 0.15, playerRig.root.position.z);
+        boatGroup.rotation.y = playerRig.root.rotation.y;
+    } else if (state.isFlying) {
+        playerVel.y *= 0.9;
+        playerRig.root.position.y = Math.max(4.5, playerRig.root.position.y + playerVel.y * dt);
+    } else {
+        playerVel.y -= 52 * dt; // Gravity
+        playerRig.root.position.y += playerVel.y * dt;
+
+
+        const groundH = getTerrainHeightAt(playerRig.root.position.x, playerRig.root.position.z);
+        if (playerRig.root.position.y <= groundH) {
+            playerRig.root.position.y = groundH;
+            playerVel.y = 0;
+            playerOnGround = true;
+            state.jumpsUsed = 0;
+        } else {
+            playerOnGround = false;
+        }
+
+
+        // Devil Fruit Water Weakness!
+        if (playerRig.root.position.y < 0.2 && state.activeFruit) {
+            state.waterDamageTimer += dt;
+            if (state.waterDamageTimer >= 0.6) {
+                state.waterDamageTimer = 0;
+                const waterDmg = Math.max(5, Math.round(state.maxHp * 0.08));
+                state.hp = Math.max(1, state.hp - waterDmg);
+                spawnDamageNumber(playerRig.root.position, waterDmg, '#38bdf8');
+                showToast('⚠️ Devil Fruit users lose strength in sea water! Summon a Boat [B]!');
+            }
+        }
+    }
+
+
+    // Character Limb Walk / Attack Animations
+    if (attackSwingTimer > 0) {
+        attackSwingTimer -= dt;
+        playerRig.armRGroup.rotation.x = -Math.PI * 0.85 * Math.sin((attackSwingTimer / 0.25) * Math.PI);
+    } else if (isMoving && !state.inBoat) {
+        const swing = Math.sin(waveTime * 13) * 0.7;
+        playerRig.legLGroup.rotation.x = swing;
+        playerRig.legRGroup.rotation.x = -swing;
+        playerRig.armLGroup.rotation.x = -swing * 0.75;
+        playerRig.armRGroup.rotation.x = swing * 0.75;
+    } else {
+        playerRig.legLGroup.rotation.x = 0;
+        playerRig.legRGroup.rotation.x = 0;
+        playerRig.armLGroup.rotation.x = 0;
+        playerRig.armRGroup.rotation.x = 0;
+    }
+
+
+    // Current Island Banner & Nearest NPC Check
+    const curIsl = getCurrentIsland(playerRig.root.position.x, playerRig.root.position.z);
+    document.getElementById('current-island-name').textContent = curIsl ? `{curIsl.recLevel})` : 'First Sea Ocean';
+
+
+    let closestNPC = null;
+    let closestDist = 11;
+    for (const npc of npcs) {
+        const d = playerRig.root.position.distanceTo(npc.pos);
+        if (d < closestDist) {
+            closestDist = d;
+            closestNPC = npc;
+        }
+    }
+    state.nearestNPC = closestNPC;
+    const promptBtn = document.getElementById('interact-prompt');
+    if (closestNPC) {
+        promptBtn.classList.remove('hidden');
+        document.getElementById('interact-text').textContent = `Talk to ${closestNPC.name} [F]`;
+    } else {
+        promptBtn.classList.add('hidden');
+    }
+
+
+    // Third-person Camera Smooth Follow
+    const focusY = playerRig.root.position.y + (state.transformed === 'buddha' ? 7.5 : 4.2);
+    const camOffset = new THREE.Vector3(
+        Math.sin(camYaw) * Math.cos(camPitch) * camDist,
+        Math.sin(camPitch) * camDist,
+        Math.cos(camYaw) * Math.cos(camPitch) * camDist
+    );
+    camera.position.set(
+        playerRig.root.position.x + camOffset.x,
+        Math.max(1.5, focusY + camOffset.y),
+        playerRig.root.position.z + camOffset.z
+    );
+    camera.lookAt(playerRig.root.position.x, focusY, playerRig.root.position.z);
+}
+
+
+function updateEnemies(dt) {
+    const pPos = playerRig.root.position;
+    const playerHasLogia = state.activeFruit && BLOX_FRUITS[state.activeFruit].type === 'Elemental';
+
+
+    for (const en of enemies) {
+        if (en.dead) {
+            en.respawnTimer -= dt;
+            if (en.respawnTimer <= 0) {
+                en.dead = false;
+                en.hp = en.maxHp;
+                en.pos.copy(en.spawnPos);
+                en.rig.root.position.copy(en.spawnPos);
+                en.rig.root.visible = true;
+            }
+            continue;
+        }
+
+
+        if (en.freezeTimer > 0) {
+            en.freezeTimer -= dt;
+            continue;
+        }
+
+
+        if (en.attackCooldown > 0) en.attackCooldown -= dt;
+
+
+        const distToPlayer = en.pos.distanceTo(pPos);
+        const aggroRange = en.isBoss ? 34 : 24;
+        const attackRange = en.isBoss ? 6.2 : 4.2;
+
+
+        if (distToPlayer < aggroRange && !state.inBoat) {
+            // Chase Player
+            const dir = pPos.clone().sub(en.pos).setY(0);
+            if (dir.length() > attackRange * 0.85) {
+                dir.normalize();
+                const moveSpd = en.isBoss ? 11.5 : 9.5;
+                en.pos.addScaledVector(dir, moveSpd * dt);
+                en.rig.root.rotation.y = Math.atan2(dir.x, dir.z);
+
+
+                en.animPhase += dt * 11;
+                en.rig.legLGroup.rotation.x = Math.sin(en.animPhase) * 0.65;
+                en.rig.legRGroup.rotation.x = -Math.sin(en.animPhase) * 0.65;
+            } else if (en.attackCooldown <= 0) {
+                // Enemy Attack
+                en.attackCooldown = 1.45;
+                en.rig.armRGroup.rotation.x = -1.4;
+
+
+                // Logia Elemental Reflex Immunity check!
+                if (playerHasLogia && !en.isBoss && state.level >= en.level) {
+                    spawnBurst(pPos.clone().add(new THREE.Vector3(0, 3, 0)), BLOX_FRUITS[state.activeFruit].color, 6, 5);
+                } else {
+                    const reduction = state.transformed === 'buddha' ? 0.55 : 1.0;
+                    const dmgTaken = Math.max(1, Math.round(en.dmg * reduction));
+                    state.hp = Math.max(0, state.hp - dmgTaken);
+                    spawnDamageNumber(pPos, dmgTaken, '#f43f5e');
+
+
+                    if (state.hp <= 0) {
+                        // Respawn Player safely on Starter Island
+                        state.hp = state.maxHp;
+                        state.energy = state.maxEnergy;
+                        state.isFlying = false;
+                        playerRig.root.position.set(0, 3.0, 12);
+                        showToast('💀 You were defeated! Respawned at Starter Island.');
+                    }
+                }
+            }
+        } else {
+            // Return smoothly toward spawn point
+            const homeDir = en.spawnPos.clone().sub(en.pos).setY(0);
+            if (homeDir.length() > 1.5) {
+                homeDir.normalize();
+                en.pos.addScaledVector(homeDir, 6 * dt);
+                en.rig.root.rotation.y = Math.atan2(homeDir.x, homeDir.z);
+            }
+            en.rig.legLGroup.rotation.x = 0;
+            en.rig.legRGroup.rotation.x = 0;
+            en.rig.armRGroup.rotation.x *= 0.85;
+        }
+
+
+        const groundH = getTerrainHeightAt(en.pos.x, en.pos.z);
+        en.pos.y = Math.max(2.7, groundH);
+        en.rig.root.position.copy(en.pos);
+    }
+}
+
+
+function updateProjectiles(dt) {
+    for (let i = projectiles.length - 1; i >= 0; i--) {
+        const p = projectiles[i];
+        p.life -= dt;
+        p.mesh.position.addScaledVector(p.vel, dt);
+
+
+        // Trail particle
+        if (Math.random() < 0.7) {
+            spawnBurst(p.mesh.position, p.color, 1, 2);
+        }
+
+
+        const hit = damageEnemiesInRadius(p.mesh.position, p.radius, p.dmg, p.color, p.freeze);
+        if (hit > 0 || p.life <= 0) {
+            if (hit > 0) spawnBurst(p.mesh.position, p.color, 16, 12);
+            scene.remove(p.mesh);
+            projectiles.splice(i, 1);
+        }
+    }
+}
+
+
+function updateParticles(dt) {
+    for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.life -= dt;
+        if (pt.isRing) {
+            const prog = 1 - (pt.life / pt.maxLife);
+            const s = 1 + prog * pt.targetScale;
+            pt.mesh.scale.set(s, s, 1);
+            pt.mesh.material.opacity = Math.max(0, 0.85 * (1 - prog));
+        } else {
+            pt.mesh.position.addScaledVector(pt.vel, dt);
+            pt.vel.y -= 18 * dt;
+        }
+        if (pt.life <= 0) {
+            scene.remove(pt.mesh);
+            particles.splice(i, 1);
+        }
+    }
+}
+
+
+// Start animation loop on window load
+window.onload = function () {
+    equipSlot(1);
+    updateHUD();
+    animate(performance.now());
+};
+</script>
+</body>
+</html>
