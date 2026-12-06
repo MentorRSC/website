@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Innovation Hub | Membership Registration</title>
+<meta name="description" content="Apply for Innovation Hub membership.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="styles/common.css">
+<script src="header-loader.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+:root{
+ --primary:#1a73e8;--primary-dark:#0d5bbb;--secondary:#34a853;
+ --accent:#fbbc04;--dark:#202124;--light:#f8f9fa;--text:#5f6368;
+ --white:#fff;--shadow-sm:0 2px 8px rgba(0,0,0,.04);
+ --shadow-md:0 8px 20px rgba(0,0,0,.08);--border-light:#eef2f6;
+ --gray-50:#f8fafc;--gray-200:#e2e8f0;--gray-500:#64748b;
+ --card-shadow:0 8px 30px rgba(0,0,0,.08);--error:#dc2626;
+ --warning:#f59e0b;--success:#16a34a;--transition:all .3s ease;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f9ff;color:var(--dark);line-height:1.5;min-height:100vh;display:flex;flex-direction:column;font-family:Inter,Arial,sans-serif}
+.container{width:94%;max-width:1280px;margin:0 auto}
+.form-page-wrapper{background:linear-gradient(135deg,#eef2ff 0%,#fff 100%);padding:60px 0 80px;min-height:70vh;flex:1}
+.form-card{max-width:720px;margin:0 auto 24px;background:#fff;border-radius:32px;box-shadow:var(--card-shadow);overflow:hidden;border:1px solid rgba(59,130,246,.1)}
+.form-header{background:var(--primary);padding:28px 32px;text-align:center}
+.form-header h2{color:#fff;font-size:1.9rem;font-weight:700;margin:0}
+.form-header p{color:#cbd5e1;margin:8px 0 0}
+.form-body{padding:36px 40px}
+.input-group{margin-bottom:24px}
+.input-group label{font-weight:600;font-size:.9rem;display:block;margin-bottom:6px;color:var(--dark)}
+.required-star{color:var(--error);margin-left:2px}
+input,select{width:100%;padding:12px 16px;border:1.5px solid var(--border-light);border-radius:16px;font-family:inherit;font-size:.95rem;transition:var(--transition);background:#fff}
+input:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(59,130,246,.2)}
+.payment-note{background:#fef9e3;padding:16px;border-radius:20px;margin:20px 0;border-left:5px solid var(--warning);font-size:.9rem}
+.next-btn,.submit-btn{background:var(--primary);color:#fff;border:0;padding:14px 28px;border-radius:40px;font-weight:700;font-size:1rem;cursor:pointer;width:100%;transition:var(--transition);margin-top:12px;display:flex;justify-content:center;align-items:center;gap:8px}
+.next-btn:hover,.submit-btn:hover{background:var(--primary-dark);transform:translateY(-2px)}
+button:disabled{opacity:.65;cursor:not-allowed;transform:none!important}
+.hidden{display:none!important}
+.payment-method-card{text-align:center}
+.payment-method-card h3{font-size:1.7rem;font-weight:700;margin:0 0 20px;color:var(--dark)}
+.upi-details{background:#f8fafc;border-radius:24px;padding:24px;margin:30px 0;border:1px solid var(--border-light)}
+.qr-container{display:flex;justify-content:center;margin:20px 0;background:#fff;padding:20px;border-radius:24px;box-shadow:0 4px 12px rgba(0,0,0,.05)}
+#qrcode{display:inline-flex;justify-content:center;align-items:center}
+#qrcode canvas,#qrcode img{width:200px;height:200px;display:block;border-radius:16px}
+.qr-caption{font-size:.85rem;color:#64748b;margin-top:12px;text-align:center}
+.upi-link{background:#fff;padding:14px 24px;border-radius:60px;display:inline-block;margin:15px 0;font-weight:600;text-decoration:none;color:var(--primary);border:1px solid var(--primary);transition:.2s}
+.upi-link:hover{background:var(--primary);color:#fff}
+.open-upi-btn{background:linear-gradient(135deg,#006a4e,#00875f);border:0;padding:16px 28px;border-radius:60px;font-weight:700;font-size:1.1rem;cursor:pointer;margin:15px 0;transition:.2s;color:#fff;display:inline-flex;align-items:center;gap:12px;width:100%;justify-content:center}
+.open-upi-btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,106,78,.3)}
+.copy-upi-btn,.switch-device-btn{background:#e2e8f0;border:0;padding:12px 24px;border-radius:40px;font-weight:600;cursor:pointer;margin:10px 0;transition:.2s;display:inline-flex;align-items:center;gap:8px}
+.copy-upi-btn:hover,.switch-device-btn:hover{background:#cbd5e1}
+.done-btn{background:#3b82f6;color:#fff;border:0;padding:14px 28px;border-radius:40px;font-weight:700;font-size:1rem;cursor:pointer;width:100%;max-width:280px;margin:20px auto 0;display:block;text-align:center;transition:all .3s ease}
+.done-btn:hover{background:#10b981;transform:translateY(-2px);box-shadow:0 8px 20px rgba(16,185,129,.3)}
+.offline-instruction{background:#e6f7e6;border-radius:24px;padding:32px;text-align:center}
+.offline-instruction .done-btn,#onlinePayment .done-btn{background:#3b82f6}
+.offline-instruction .done-btn:hover,#onlinePayment .done-btn:hover{background:#10b981}
+#offlineSection:not(.hidden),#onlinePayment:not(.hidden){display:block}
+.toast-notification{position:fixed;bottom:30px;right:30px;background:#10b981;color:#fff!important;padding:14px 24px;border-radius:50px;font-weight:600;box-shadow:0 4px 12px rgba(0,0,0,.15);z-index:3000;animation:slideIn .3s ease;display:flex;align-items:center;gap:10px;max-width:min(90vw,520px)}
+.toast-error{background:var(--error)}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+.preview-img{margin-top:10px;max-width:100px;border-radius:12px;border:2px solid var(--border-light);display:none}
+.image-upload-hint{font-size:.8rem;color:#64748b;margin-top:5px}
+.modal-overlay{position:fixed;inset:0;width:100%;height:100%;background:rgba(0,0,0,.7);backdrop-filter:blur(5px);z-index:4000;display:flex;align-items:center;justify-content:center;animation:fadeIn .3s ease}
+.welcome-modal{background:linear-gradient(135deg,#fff,#f8fafc);border-radius:32px;max-width:450px;width:90%;text-align:center;padding:40px 32px;box-shadow:0 25px 50px -12px rgba(0,0,0,.25);animation:slideUp .4s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{transform:translateY(50px);opacity:0}to{transform:translateY(0);opacity:1}}
+.welcome-icon{font-size:80px;color:var(--success);margin-bottom:20px;animation:bounce .5s ease}
+@keyframes bounce{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.welcome-modal h2{font-size:2rem;color:var(--dark);margin:0 0 12px;font-weight:800}
+.welcome-modal h3{font-size:1.5rem;color:var(--primary);margin:0 0 16px;font-weight:700}
+.welcome-modal p{color:#475569;margin-bottom:24px;line-height:1.6}
+.countdown-timer{font-size:3rem;font-weight:800;color:var(--primary);background:#eef2ff;display:inline-block;padding:12px 24px;border-radius:60px;margin:20px 0;font-family:monospace}
+.modal-buttons{display:flex;gap:16px;justify-content:center;margin-top:24px}
+.modal-btn{padding:12px 28px;border-radius:40px;font-weight:600;font-size:1rem;cursor:pointer;transition:var(--transition);border:0}
+.modal-btn-primary{background:var(--primary);color:#fff}
+.modal-btn-primary:hover{background:var(--primary-dark);transform:translateY(-2px)}
+.modal-btn-secondary{background:#e2e8f0;color:#334155}
+.modal-btn-secondary:hover{background:#cbd5e1;transform:translateY(-2px)}
+.upi-id-box{background:#fff;padding:12px;border-radius:12px;font-family:monospace;font-size:1.1rem;font-weight:600;color:var(--primary);border:1px dashed var(--primary);margin:10px 0;word-break:break-all}
+footer{background:#0f172a;color:#e2e8f0;padding:48px 0 24px}
+.footer-content{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:40px;margin-bottom:40px}
+.footer-column h3{font-size:1.2rem;margin:0 0 18px;color:#fff}
+.footer-column ul{list-style:none;padding:0;margin:0}
+.footer-column ul li{margin-bottom:10px}
+.footer-column ul li a{text-decoration:none;color:#cbd5e1;transition:.2s}
+.footer-column ul li a:hover{color:#fff}
+.social-links{display:flex;gap:16px;margin-top:20px}
+.social-links a{background:#1e293b;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:#fff}
+.footer-bottom{text-align:center;padding-top:24px;border-top:1px solid #1e293b;font-size:.85rem}
+.loading-spinner{display:inline-block;width:20px;height:20px;border:2px solid rgba(255,255,255,.3);border-radius:50%;border-top-color:#fff;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:768px){.nav-menu{display:none}.mobile-menu{display:block}.form-body{padding:24px 20px}.form-header h2{font-size:1.5rem}.modal-buttons{flex-direction:column}.modal-btn{width:100%}.toast-notification{right:5%;bottom:15px}}
+</style>
+</head>
+<body>
+<site-header></site-header>
+
+<!-- The hidden iframe posts the application to the existing Apps Script endpoint. -->
+<iframe name="hidden_iframe" id="hidden_iframe" title="Submission response" style="display:none"></iframe>
+
+<div class="form-page-wrapper">
+ <div class="container">
+  <div id="formPage" class="form-card">
+   <div class="form-header">
+    <h2>Join Innovation Hub</h2>
+    <p>Become a member &amp; unlock endless possibilities</p>
+   </div>
+   <div class="form-body">
+    <div class="input-group">
+     <label for="name">Full Name <span class="required-star">*</span></label>
+     <input type="text" id="name" placeholder="Enter your full name" required>
+    </div>
+    <div class="input-group">
+     <label for="email">Email Address <span class="required-star">*</span></label>
+     <input type="email" id="email" placeholder="your@email.com" required>
+    </div>
+    <div class="input-group">
+     <label for="phone">Mobile Number <span class="required-star">*</span></label>
+     <input type="tel" id="phone" placeholder="10-digit mobile number" inputmode="numeric" maxlength="10" required>
+    </div>
+    <div class="input-group">
+     <label for="dob">Date of Birth <span class="required-star">*</span></label>
+     <input type="date" id="dob" required>
+    </div>
+    <div class="input-group">
+     <label for="school">School / Institution</label>
+     <input type="text" id="school" placeholder="Your school or college name">
+    </div>
+    <div class="input-group">
+     <label for="photoUpload">Passport Size Photo (JPEG/PNG, Max 2MB)</label>
+     <input type="file" id="photoUpload" accept="image/jpeg,image/png">
+     <div class="image-upload-hint"><i class="fas fa-info-circle"></i> Photo will be saved with your application</div>
+     <img id="photoPreview" class="preview-img" alt="Photo Preview">
+    </div>
+    <div class="payment-note">
+     <i class="fas fa-wallet"></i> <strong>Membership Fee: ₹1000 for one year</strong><br>
+     Payment can be made online (UPI) or offline at the Hub.
+    </div>
+    <div class="input-group">
+     <label for="paymentMode">Select Payment Mode <span class="required-star">*</span></label>
+     <select id="paymentMode" required>
+      <option value="">-- Choose payment method --</option>
+      <option value="offline">🏢 Offline (Visit Innovation Hub)</option>
+      <option value="online">📱 Online (UPI / QR Code)</option>
+     </select>
+    </div>
+    <button class="next-btn" id="proceedBtn" type="button">
+     <i class="fas fa-arrow-right"></i> Proceed to Payment
+    </button>
+   </div>
+  </div>
+
+  <div id="nextPage" class="form-card hidden">
+   <div class="form-header" style="background:linear-gradient(135deg,#1a73e8,#0d5bbb)">
+    <h2>🔐 Complete Membership</h2>
+    <p>Complete payment to activate your membership</p>
+   </div>
+   <div class="form-body payment-method-card">
+    <div id="offlineSection" class="hidden">
+     <div class="offline-instruction">
+      <i class="fas fa-building" style="font-size:48px;color:#3b82f6;margin-bottom:16px;display:block"></i>
+      <h3>📍 Visit Innovation Hub in Person</h3>
+      <p style="margin:16px 0">Complete payment at the front desk. Our team will assist you.</p>
+      <p><strong>Address:</strong> Innovation Hub, Regional Science Centre and Planetarium, Calicut - 673006</p>
+      <p><strong>Timings:</strong> Tuesday - Sunday, 11:00 AM – 4:00 PM</p>
+      <button class="done-btn" type="button" onclick="finishPaymentStep('offline')">
+       <i class="fas fa-check-circle"></i> Confirm
+      </button>
+     </div>
+    </div>
+
+    <div id="onlinePayment" class="hidden">
+     <h3>💳 Pay ₹1000 via UPI</h3>
+     <div class="upi-details">
+      <p><strong><i class="fas fa-credit-card"></i> Scan QR Code to Pay</strong></p>
+      <div class="qr-container"><div id="qrcode"></div></div>
+      <div class="qr-caption"><i class="fas fa-camera"></i> Scan with any UPI app (Google Pay, PhonePe, Paytm, BHIM)</div>
+      <p style="margin-top:20px"><strong>OR Pay via UPI ID:</strong></p>
+      <div class="upi-id-box" id="upiIdDisplay">16050098000216@cnrb</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+       <button class="open-upi-btn" type="button" onclick="openUpiApp()"><i class="fas fa-mobile-alt"></i> Open in UPI App</button>
+       <button class="copy-upi-btn" type="button" onclick="copyUpiId()"><i class="fas fa-copy"></i> Copy UPI ID</button>
+      </div>
+      <p style="margin-top:16px;font-size:.9rem"><strong>Amount:</strong> ₹1000<br><strong>Recipient:</strong> Innovation Hub</p>
+     </div>
+     <button class="done-btn" type="button" onclick="finishPaymentStep('online')">
+      <i class="fas fa-check"></i> I have completed payment
+     </button>
+     <p style="margin-top:16px;font-size:.8rem;color:#64748b">
+      <i class="fas fa-info-circle"></i> Your application has already been recorded. Payment will need to be verified by the Hub.
+     </p>
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+
+<footer>
+ <div class="container">
+  <div class="footer-content">
+   <div class="footer-column">
+    <h3>Innovation <span style="color:#3b82f6">Hub</span></h3>
+    <p>Empowering students to transform ideas into reality through resources, mentorship, and collaborative spaces.</p>
+    <div class="social-links">
+     <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+     <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+     <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+     <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+    </div>
+   </div>
+   <div class="footer-column">
+    <h3>Quick Links</h3>
+    <ul><li><a href="#">Home</a></li><li><a href="#">Programs</a></li><li><a href="#">Resources</a></li><li><a href="#">Join Now</a></li></ul>
+   </div>
+   <div class="footer-column">
+    <h3>Contact Us</h3>
+    <ul>
+     <li><i class="fas fa-map-marker-alt"></i> Innovation Hub, Regional Science Centre, Calicut</li>
+     <li><i class="fas fa-phone"></i> 0495 2770571</li>
+     <li><i class="fas fa-envelope"></i> mentorinnovationhub@gmail.com</li>
+    </ul>
+   </div>
+  </div>
+  <div class="footer-bottom"><p>&copy; 2025 Regional Science Centre and Planetarium, Calicut. All rights reserved.</p></div>
+ </div>
+</footer>
+
+<script>
+/* ================= CONFIGURATION ================= */
+const UPI_ID = "16050098000216@cnrb";
+const AMOUNT = "1000";
+const RECIPIENT_NAME = "Regional Science Centre & Plantarium, Calicut";
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyQ2xEvub3F-d745TjU9P8phpeniGbAyuIM3MCEwA0Zweqo7FO2edeEAxq3hkOqIlnlSQ/exec";
+
+let uploadedImageBase64 = "";
+let submissionStarted = false;
+let countdownInterval = null;
+
+const upiIntentUrl =
+ `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(RECIPIENT_NAME)}&am=${AMOUNT}&cu=INR`;
+
+function showToast(message, isError = false) {
+ const toast = document.createElement("div");
+ toast.className = `toast-notification ${isError ? "toast-error" : ""}`;
+ const icon = document.createElement("i");
+ icon.className = `fas ${isError ? "fa-exclamation-circle" : "fa-check-circle"}`;
+ const text = document.createElement("span");
+ text.textContent = message;
+ toast.append(icon, text);
+ document.body.appendChild(toast);
+ setTimeout(() => toast.remove(), 3500);
+}
+
+function generateQRCode() {
+ const qrContainer = document.getElementById("qrcode");
+ if (!qrContainer || !window.QRCode) {
+  showToast("QR library could not load. Please use the UPI ID.", true);
+  return;
+ }
+ qrContainer.innerHTML = "";
+ new QRCode(qrContainer, {
+  text: upiIntentUrl, width: 200, height: 200,
+  colorDark: "#000000", colorLight: "#ffffff",
+  correctLevel: QRCode.CorrectLevel.H
+ });
+}
+
+function openUpiApp() {
+ window.location.href = upiIntentUrl;
+}
+
+async function copyUpiId() {
+ try {
+  await navigator.clipboard.writeText(UPI_ID);
+  showToast(`Copied: ${UPI_ID}`);
+ } catch (err) {
+  const textarea = document.createElement("textarea");
+  textarea.value = UPI_ID;
+  document.body.appendChild(textarea);
+  textarea.select();
+  const copied = document.execCommand("copy");
+  textarea.remove();
+  showToast(copied ? `Copied: ${UPI_ID}` : "Could not copy UPI ID. Please copy it manually.", !copied);
+ }
+}
+
+function validateFormPage() {
+ const name = document.getElementById("name").value.trim();
+ const email = document.getElementById("email").value.trim();
+ const phone = document.getElementById("phone").value.trim();
+ const dob = document.getElementById("dob").value;
+ const paymentMode = document.getElementById("paymentMode").value;
+
+ if (!name) { showToast("Please enter your full name.", true); return false; }
+ if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showToast("Enter a valid email address.", true); return false; }
+ if (!/^[6-9]\d{9}$/.test(phone)) { showToast("Enter a valid 10-digit Indian mobile number.", true); return false; }
+ if (!dob) { showToast("Please select your date of birth.", true); return false; }
+ if (new Date(dob + "T00:00:00") > new Date()) { showToast("Date of birth cannot be in the future.", true); return false; }
+ if (!paymentMode) { showToast("Please select a payment mode.", true); return false; }
+ return true;
+}
+
+/*
+ * IMPORTANT:
+ * This uses the existing hidden-iframe POST pattern so the static website
+ * does not need cross-origin fetch access to Apps Script.
+ * The iframe load event means the response navigation completed; it does
+ * NOT prove that Apps Script appended the row successfully. See integration
+ * note accompanying this file for the server-side confirmation limitation.
+ */
+function submitApplicationBeforePayment() {
+ if (submissionStarted || !validateFormPage()) return;
+
+ const photoInput = document.getElementById("photoUpload");
+ const file = photoInput.files[0];
+
+ if (file && file.size > 2 * 1024 * 1024) {
+  showToast("Photo size should be less than 2MB.", true);
+  return;
+ }
+ if (file && !["image/jpeg", "image/png"].includes(file.type)) {
+  showToast("Only JPEG and PNG images are allowed.", true);
+  return;
+ }
+
+ const proceedBtn = document.getElementById("proceedBtn");
+
+ const send = () => {
+  submissionStarted = true;
+  proceedBtn.disabled = true;
+  proceedBtn.innerHTML = '<span class="loading-spinner"></span> Saving application...';
+
+  const now = new Date();
+  const monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const form = document.createElement("form");
+  form.method = "POST";
+  form.action = GOOGLE_SCRIPT_URL;
+  form.target = "hidden_iframe";
+  form.style.display = "none";
+
+  const fields = {
+   name: document.getElementById("name").value.trim(),
+   email: document.getElementById("email").value.trim(),
+   phone: document.getElementById("phone").value.trim(),
+   dob: document.getElementById("dob").value,
+   school: document.getElementById("school").value.trim(),
+   paymentMode: document.getElementById("paymentMode").value,
+   date: `${monthNames[now.getMonth()]} ${now.getFullYear()}`,
+   timestamp: now.toLocaleString("en-IN"),
+   membershipFee: "₹1000",
+   applicationStatus: "Application Received - Payment Pending",
+   paymentStatus: "Pending",
+   photoUploaded: uploadedImageBase64 ? "Yes" : "No"
+  };
+  if (uploadedImageBase64) fields.photoData = uploadedImageBase64;
+
+  Object.entries(fields).forEach(([key, value]) => {
+   const input = document.createElement("input");
+   input.type = "hidden";
+   input.name = key;
+   input.value = value;
+   form.appendChild(input);
+  });
+
+  document.body.appendChild(form);
+
+  const iframe = document.getElementById("hidden_iframe");
+  let responseLoadHandled = false;
+  const onIframeLoad = () => {
+   if (responseLoadHandled) return;
+   responseLoadHandled = true;
+   iframe.removeEventListener("load", onIframeLoad);
+   showPaymentPage();
+   form.remove();
+  };
+  iframe.addEventListener("load", onIframeLoad);
+
+  form.submit();
+
+  /* Fallback: some browsers/web-app redirects may not fire a second iframe load.
+     This fallback proceeds after the request has had time to complete, but is
+     not a server-confirmed success. */
+  setTimeout(() => {
+   if (!responseLoadHandled) {
+    iframe.removeEventListener("load", onIframeLoad);
+    form.remove();
+    showToast("Submission was sent, but its response could not be detected. Please check the sheet before retrying.", true);
+    resetProceedButton();
+   }
+  }, 15000);
+ };
+
+ if (file) {
+  const reader = new FileReader();
+  reader.onload = e => {
+   uploadedImageBase64 = e.target.result;
+   send();
+  };
+  reader.onerror = () => {
+   showToast("Could not read the selected photo. Please try again.", true);
+   resetProceedButton();
+  };
+  reader.readAsDataURL(file);
+ } else {
+  uploadedImageBase64 = "";
+  send();
+ }
+}
+
+function resetProceedButton() {
+ submissionStarted = false;
+ const btn = document.getElementById("proceedBtn");
+ btn.disabled = false;
+ btn.innerHTML = '<i class="fas fa-arrow-right"></i> Proceed to Payment';
+}
+
+function showPaymentPage() {
+ document.getElementById("formPage").classList.add("hidden");
+ document.getElementById("nextPage").classList.remove("hidden");
+
+ const mode = document.getElementById("paymentMode").value;
+ document.getElementById("offlineSection").classList.toggle("hidden", mode !== "offline");
+ document.getElementById("onlinePayment").classList.toggle("hidden", mode !== "online");
+
+ if (mode === "online") setTimeout(generateQRCode, 100);
+ window.scrollTo({ top: 0, behavior: "smooth" });
+ showToast("Application submission request sent. Continue to payment.");
+}
+
+/* Payment-page buttons do not submit the application a second time. */
+function finishPaymentStep(mode) {
+ if (mode === "online") {
+  showToast("Thank you. Your payment is pending verification by the Hub.");
+ } else {
+  showToast("Your application is recorded. Please pay at the Hub front desk.");
+ }
+ showWelcomePopup(document.getElementById("name").value.trim(), mode);
+}
+
+function showWelcomePopup(userName, paymentMode) {
+ if (countdownInterval) clearInterval(countdownInterval);
+
+ let countdown = 8;
+ const modalOverlay = document.createElement("div");
+ modalOverlay.className = "modal-overlay";
+
+ const modal = document.createElement("div");
+ modal.className = "welcome-modal";
+
+ const icon = document.createElement("div");
+ icon.className = "welcome-icon";
+ icon.innerHTML = '<i class="fas fa-hand-sparkles"></i>';
+
+ const heading = document.createElement("h2");
+ heading.textContent = "🎉 Thank You! 🎉";
+
+ const subheading = document.createElement("h3");
+ subheading.textContent = `Hello, ${userName}!`;
+
+ const paragraph = document.createElement("p");
+ paragraph.textContent = paymentMode === "online"
+  ? "Your application has been recorded. Your payment is awaiting verification by the Innovation Hub team."
+  : "Your application has been recorded. Please complete your membership fee payment at the Hub front desk.";
+
+ const timer = document.createElement("div");
+ timer.className = "countdown-timer";
+ timer.textContent = countdown;
+
+ const redirectText = document.createElement("p");
+ redirectText.textContent = "Returning to homepage in 8 seconds";
+
+ const buttons = document.createElement("div");
+ buttons.className = "modal-buttons";
+
+ const stayBtn = document.createElement("button");
+ stayBtn.className = "modal-btn modal-btn-secondary";
+ stayBtn.innerHTML = '<i class="fas fa-times"></i> Stay Here';
+
+ const goBtn = document.createElement("button");
+ goBtn.className = "modal-btn modal-btn-primary";
+ goBtn.innerHTML = '<i class="fas fa-arrow-right"></i> Go Now';
+
+ buttons.append(stayBtn, goBtn);
+ modal.append(icon, heading, subheading, paragraph, timer, redirectText, buttons);
+ modalOverlay.appendChild(modal);
+ document.body.appendChild(modalOverlay);
+
+ const goHome = () => {
+  clearInterval(countdownInterval);
+  window.location.href = "https://innovationhub.pages.dev/";
+ };
+
+ countdownInterval = setInterval(() => {
+  countdown--;
+  timer.textContent = countdown;
+  redirectText.textContent = `Returning to homepage in ${countdown} seconds`;
+  if (countdown <= 0) goHome();
+ }, 1000);
+
+ goBtn.addEventListener("click", goHome);
+ stayBtn.addEventListener("click", () => {
+  clearInterval(countdownInterval);
+  modalOverlay.remove();
+ });
+ modalOverlay.addEventListener("click", e => {
+  if (e.target === modalOverlay) {
+   clearInterval(countdownInterval);
+   modalOverlay.remove();
+  }
+ });
+}
+
+/* Photo preview and Base64 preparation */
+document.getElementById("photoUpload").addEventListener("change", function(e) {
+ const file = e.target.files[0];
+ const preview = document.getElementById("photoPreview");
+ uploadedImageBase64 = "";
+
+ if (!file) {
+  preview.style.display = "none";
+  preview.removeAttribute("src");
+  return;
+ }
+ if (file.size > 2 * 1024 * 1024) {
+  showToast("Photo size should be less than 2MB.", true);
+  this.value = "";
+  preview.style.display = "none";
+  return;
+ }
+ if (!["image/jpeg", "image/png"].includes(file.type)) {
+  showToast("Only JPEG and PNG images are allowed.", true);
+  this.value = "";
+  preview.style.display = "none";
+  return;
+ }
+ const reader = new FileReader();
+ reader.onload = event => {
+  preview.src = event.target.result;
+  preview.style.display = "block";
+ };
+ reader.readAsDataURL(file);
+});
+
+document.getElementById("proceedBtn").addEventListener("click", submitApplicationBeforePayment);
+
+/* Keep the original function names available if other page scripts call them. */
+window.openUpiApp = openUpiApp;
+window.copyUpiId = copyUpiId;
+</script>
+</body>
+</html>
