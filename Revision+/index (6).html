@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ExamRevise – Govt Exam Revision App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Noto+Sans+Malayalam:wght@400;700&family=Noto+Sans+Devanagari:wght@400;700&family=Noto+Sans+Tamil:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ---------- Themes ---------- */
+:root, [data-theme="light"]{--bg:#f4f6fb;--card:#fff;--ink:#14213d;--muted:#5b6785;--brand:#2851e8;--brand2:#12b3a6;--line:#e3e8f3;--shadow:0 6px 24px rgba(30,50,110,.08)}
+[data-theme="dark"]{--bg:#0e1424;--card:#171f36;--ink:#eaf0ff;--muted:#9aa7c7;--brand:#6d8bff;--brand2:#36d1bf;--line:#26304d;--shadow:0 6px 24px rgba(0,0,0,.4)}
+[data-theme="forest"]{--bg:#eef5ee;--card:#fff;--ink:#16301f;--muted:#587060;--brand:#1f8a4c;--brand2:#e0a100;--line:#d9e7da;--shadow:0 6px 24px rgba(20,70,40,.09)}
+[data-theme="sunset"]{--bg:#fff4ee;--card:#fff;--ink:#3a1c1c;--muted:#8a6560;--brand:#e2553a;--brand2:#8e3fd1;--line:#f3dcd3;--shadow:0 6px 24px rgba(160,60,30,.1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{font-family:'Plus Jakarta Sans','Noto Sans Malayalam','Noto Sans Devanagari','Noto Sans Tamil',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;transition:background .3s,color .3s;padding-bottom:env(safe-area-inset-bottom)}
+button,select,input{font:inherit;color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+
+/* ---------- Top bar ---------- */
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.bar{display:flex;align-items:center;gap:10px;height:62px}
+.logo{font-weight:800;font-size:1.15rem;display:flex;align-items:center;gap:8px;cursor:pointer;margin-right:auto}
+.logo i{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--brand),var(--brand2));display:grid;place-items:center;color:#fff;font-style:normal}
+.ctl{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:.85rem;cursor:pointer;max-width:120px}
+#progress{position:absolute;left:0;bottom:-1px;height:3px;width:0;background:linear-gradient(90deg,var(--brand),var(--brand2))}
+
+/* ---------- Hero ---------- */
+.hero{padding:54px 0 30px;text-align:center}
+.hero h1{font-size:clamp(1.9rem,6vw,3.1rem);line-height:1.15;font-weight:800;letter-spacing:-.02em;max-width:760px;margin:0 auto 14px}
+.hero h1 span{background:linear-gradient(90deg,var(--brand),var(--brand2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);max-width:560px;margin:0 auto 26px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:620px;margin:0 auto}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 8px;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:1.4rem;color:var(--brand)}
+.stat small{color:var(--muted);font-size:.75rem}
+
+/* ---------- Search + chips ---------- */
+.tools{margin:34px 0 18px;display:flex;flex-direction:column;gap:12px}
+#q{width:100%;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow);outline:none}
+#q:focus,.ctl:focus-visible,.chip:focus-visible,.card:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 15px;font-size:.85rem;cursor:pointer;transition:.2s}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+
+/* ---------- Exam grid ---------- */
+h2{font-size:1.3rem;margin:26px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;padding-bottom:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:6px;transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-4px);border-color:var(--brand)}
+.card .ic{font-size:1.7rem}
+.card h3{font-size:1rem}
+.card p{font-size:.82rem;color:var(--muted)}
+.tag{align-self:flex-start;margin-top:6px;font-size:.7rem;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--brand2) 18%,transparent);color:var(--brand2);font-weight:600}
+.empty{text-align:center;color:var(--muted);padding:40px 0;display:none}
+
+/* ---------- Features ---------- */
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;padding-bottom:50px}
+.feat div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.feat b{display:block;margin:6px 0 4px}
+.feat span{color:var(--muted);font-size:.85rem}
+
+/* ---------- Coming soon page ---------- */
+#soon{display:none;min-height:70vh;text-align:center;padding:60px 0}
+.badge{font-size:3.4rem;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px)}}
+#soon h1{font-size:clamp(1.6rem,5vw,2.4rem);margin:10px 0}
+#soon p{color:var(--muted);max-width:480px;margin:0 auto 22px}
+.pbar{max-width:420px;margin:0 auto 8px;height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--brand),var(--brand2));transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+.btn{margin-top:26px;border:0;background:var(--brand);color:#fff;padding:12px 24px;border-radius:12px;font-weight:600;cursor:pointer}
+
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:26px 18px 34px;border-top:1px solid var(--line)}
+
+/* ---------- Scroll reveal ---------- */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease;transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.badge{animation:none}html{scroll-behavior:auto}}
+@media (max-width:520px){.ctl{padding:7px 6px;font-size:.78rem;max-width:92px}.logo span{display:none}.hero{padding-top:36px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <div class="logo" onclick="go('')"><i>✓</i><span>ExamRevise</span></div>
+    <select id="theme" class="ctl" aria-label="Theme">
+      <option value="light">☀️ Light</option>
+      <option value="dark">🌙 Dark</option>
+      <option value="forest">🌿 Forest</option>
+      <option value="sunset">🌇 Sunset</option>
+    </select>
+    <select id="lang" class="ctl" aria-label="Language">
+      <option value="en">English</option>
+      <option value="ml">മലയാളം</option>
+      <option value="hi">हिन्दी</option>
+      <option value="ta">தமிழ்</option>
+    </select>
+  </div>
+  <div id="progress"></div>
+</header>
+
+<!-- ============ PAGE 1: HOME ============ -->
+<main id="home">
+  <section class="hero wrap">
+    <h1 class="rv" data-t="title"></h1>
+    <p class="rv" style="--d:.1s" data-t="sub"></p>
+    <div class="stats rv" style="--d:.2s">
+      <div class="stat"><b data-count="85000">0</b><small data-t="s1"></small></div>
+      <div class="stat"><b data-count="900">0</b><small data-t="s2"></small></div>
+      <div class="stat"><b data-count="40">0</b><small data-t="s3"></small></div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="tools rv">
+      <input id="q" type="search" data-p="search" autocomplete="off">
+      <div class="chips" id="chips"></div>
+    </div>
+    <h2 class="rv" data-t="pick"></h2>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" data-t="none"></div>
+
+    <h2 class="rv" data-t="why"></h2>
+    <div class="feat">
+      <div class="rv"><span style="font-size:1.6rem">🔥</span><b data-t="f1"></b><span data-t="f1d"></span></div>
+      <div class="rv" style="--d:.1s"><span style="font-size:1.6rem">📝</span><b data-t="f2"></b><span data-t="f2d"></span></div>
+      <div class="rv" style="--d:.2s"><span style="font-size:1.6rem">🏆</span><b data-t="f3"></b><span data-t="f3d"></span></div>
+      <div class="rv" style="--d:.3s"><span style="font-size:1.6rem">📴</span><b data-t="f4"></b><span data-t="f4d"></span></div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ PAGE 2: COMING SOON ============ -->
+<main id="soon" class="wrap">
+  <div class="badge">🚧</div>
+  <h1 id="soonName"></h1>
+  <p data-t="dev"></p>
+  <div class="pbar"><i id="pfill"></i></div>
+  <small id="ppct" style="color:var(--muted)"></small><br>
+  <button class="btn" onclick="go('')" data-t="back"></button>
+</main>
+
+<footer data-t="foot"></footer>
+
+<script>
+/* ---------- Data ---------- */
+const EXAMS=[
+ {id:'upsc',ic:'🏛️',n:'UPSC Civil Services',c:'central',d:'IAS, IPS, IFS prelims & mains'},
+ {id:'ssc-cgl',ic:'📊',n:'SSC CGL / CHSL',c:'central',d:'Combined graduate & higher secondary'},
+ {id:'ssc-je',ic:'🛠️',n:'SSC JE (Engineering)',c:'tech',d:'Civil, Mechanical, Electrical JE'},
+ {id:'rrb-ntpc',ic:'🚆',n:'RRB NTPC',c:'rail',d:'Railway non-technical categories'},
+ {id:'rrb-je',ic:'⚙️',n:'RRB JE / ALP',c:'tech',d:'Railway technical recruitment'},
+ {id:'gate',ic:'🎓',n:'GATE',c:'tech',d:'Engineering aptitude & PSU hiring'},
+ {id:'ibps',ic:'🏦',n:'IBPS / SBI PO & Clerk',c:'bank',d:'Banking prelims, mains & interview'},
+ {id:'rbi',ic:'💰',n:'RBI Grade B / Assistant',c:'bank',d:'Reserve Bank recruitment'},
+ {id:'nda',ic:'🎖️',n:'NDA / CDS',c:'defence',d:'Defence services entrance'},
+ {id:'agniveer',ic:'🛡️',n:'Agniveer / Army GD',c:'defence',d:'Army, Navy & Air Force'},
+ {id:'psc-ldc',ic:'🗂️',n:'State PSC – LDC / Clerk',c:'state',d:'Previous papers with answer key'},
+ {id:'psc-police',ic:'👮',n:'State PSC – Police / Excise',c:'state',d:'Constable & SI exams'},
+ {id:'psc-prelims',ic:'📚',n:'State PSC – Prelims',c:'state',d:'10th, +2 & degree level'},
+ {id:'psc-tech',ic:'🔧',n:'State PSC – Technical',c:'tech',d:'Overseer, AE, Draftsman, ITI'},
+ {id:'ctet',ic:'🍎',n:'CTET / TET / KTET',c:'teach',d:'Teacher eligibility tests'},
+ {id:'ugc-net',ic:'🧪',n:'UGC NET / SET',c:'teach',d:'Lecturer & JRF eligibility'},
+ {id:'health',ic:'🩺',n:'Health / Nursing / Pharmacy',c:'health',d:'Staff nurse, pharmacist, lab tech'},
+ {id:'isro',ic:'🚀',n:'ISRO / DRDO / BARC',c:'tech',d:'Scientist & technical assistant'},
+];
+const T={
+en:{title:'Revise smarter for every <span>government exam</span>',sub:'Previous-year questions, daily practice and full mocks for central, state and technical exams in one place.',s1:'Questions',s2:'Papers',s3:'Exam groups',search:'Search your exam…',pick:'Pick your exam',none:'No exam found. Try another word.',why:'Built for serious revision',f1:'Daily 10',f1d:'Ten fresh questions every day to build a streak.',f2:'Full mocks',f2d:'Timed papers with rank and analysis.',f3:'Leaderboards',f3d:'Compare with students in your state.',f4:'Offline notes',f4d:'Revise on the bus, no data needed.',dev:'This exam is under development. We are adding questions and answer keys. Check back soon!',back:'Back to exams',foot:'Independent project. Not affiliated with any government body.',all:'All',central:'Central',tech:'Technical',rail:'Railways',bank:'Banking',defence:'Defence',state:'State PSC',teach:'Teaching',health:'Health',soon:'Coming soon',done:'complete'},
+ml:{title:'എല്ലാ <span>സർക്കാർ പരീക്ഷകൾക്കും</span> മികച്ച റിവിഷൻ',sub:'കേന്ദ്ര, സംസ്ഥാന, ടെക്നിക്കൽ പരീക്ഷകൾക്കുള്ള മുൻവർഷ ചോദ്യങ്ങളും ദിവസേനയുള്ള പരിശീലനവും മോക്ക് ടെസ്റ്റും ഒരിടത്ത്.',s1:'ചോദ്യങ്ങൾ',s2:'പേപ്പറുകൾ',s3:'പരീക്ഷാ ഗ്രൂപ്പുകൾ',search:'പരീക്ഷ തിരയുക…',pick:'നിങ്ങളുടെ പരീക്ഷ തിരഞ്ഞെടുക്കുക',none:'പരീക്ഷ കണ്ടെത്തിയില്ല.',why:'ഗൗരവമായ റിവിഷനായി',f1:'ഡെയ്‌ലി 10',f1d:'ദിവസവും പത്ത് പുതിയ ചോദ്യങ്ങൾ.',f2:'ഫുൾ മോക്ക്',f2d:'സമയബന്ധിത പേപ്പറുകളും റാങ്കും.',f3:'ലീഡർബോർഡ്',f3d:'നിങ്ങളുടെ സംസ്ഥാനത്തെ വിദ്യാർത്ഥികളുമായി താരതമ്യം.',f4:'ഓഫ്‌ലൈൻ നോട്ടുകൾ',f4d:'ഡാറ്റ ഇല്ലാതെ പഠിക്കാം.',dev:'ഈ പരീക്ഷയുടെ വികസനം പുരോഗമിക്കുന്നു. ഉടൻ തിരികെ വരൂ!',back:'പരീക്ഷകളിലേക്ക് മടങ്ങുക',foot:'സ്വതന്ത്ര പ്രോജക്റ്റ്. ഒരു സർക്കാർ സ്ഥാപനവുമായും ബന്ധമില്ല.',all:'എല്ലാം',central:'കേന്ദ്രം',tech:'ടെക്നിക്കൽ',rail:'റെയിൽവേ',bank:'ബാങ്കിംഗ്',defence:'പ്രതിരോധം',state:'സ്റ്റേറ്റ് PSC',teach:'അധ്യാപനം',health:'ആരോഗ്യം',soon:'ഉടൻ വരുന്നു',done:'പൂർത്തിയായി'},
+hi:{title:'हर <span>सरकारी परीक्षा</span> की बेहतर तैयारी',sub:'केंद्रीय, राज्य और तकनीकी परीक्षाओं के पिछले वर्ष के प्रश्न, दैनिक अभ्यास और मॉक टेस्ट एक जगह।',s1:'प्रश्न',s2:'पेपर',s3:'परीक्षा समूह',search:'अपनी परीक्षा खोजें…',pick:'अपनी परीक्षा चुनें',none:'कोई परीक्षा नहीं मिली।',why:'गंभीर तैयारी के लिए',f1:'डेली 10',f1d:'हर दिन दस नए प्रश्न।',f2:'फुल मॉक',f2d:'समयबद्ध पेपर, रैंक और विश्लेषण।',f3:'लीडरबोर्ड',f3d:'अपने राज्य के छात्रों से तुलना करें।',f4:'ऑफ़लाइन नोट्स',f4d:'बिना डेटा के पढ़ें।',dev:'यह परीक्षा विकास में है। जल्द वापस आएँ!',back:'परीक्षाओं पर लौटें',foot:'स्वतंत्र प्रोजेक्ट। किसी सरकारी संस्था से संबद्ध नहीं।',all:'सभी',central:'केंद्रीय',tech:'तकनीकी',rail:'रेलवे',bank:'बैंकिंग',defence:'रक्षा',state:'राज्य PSC',teach:'शिक्षण',health:'स्वास्थ्य',soon:'जल्द आ रहा है',done:'पूर्ण'},
+ta:{title:'ஒவ்வொரு <span>அரசுத் தேர்வுக்கும்</span> சிறந்த திருப்புதல்',sub:'மத்திய, மாநில, தொழில்நுட்பத் தேர்வுகளுக்கான முந்தைய கேள்விகள், தினசரிப் பயிற்சி, மாதிரித் தேர்வுகள் ஓரிடத்தில்.',s1:'கேள்விகள்',s2:'தாள்கள்',s3:'தேர்வுக் குழுக்கள்',search:'தேர்வைத் தேடுங்கள்…',pick:'உங்கள் தேர்வைத் தேர்ந்தெடுக்கவும்',none:'தேர்வு கிடைக்கவில்லை.',why:'தீவிரத் திருப்புதலுக்காக',f1:'டெய்லி 10',f1d:'தினமும் பத்து புதிய கேள்விகள்.',f2:'முழு மாதிரித் தேர்வு',f2d:'நேர வரம்புடன் தரவரிசை.',f3:'தரவரிசைப் பட்டியல்',f3d:'உங்கள் மாநில மாணவர்களுடன் ஒப்பிடுங்கள்.',f4:'ஆஃப்லைன் குறிப்புகள்',f4d:'இணையம் இல்லாமல் படிக்கலாம்.',dev:'இந்தத் தேர்வு வளர்ச்சியில் உள்ளது. விரைவில் வாருங்கள்!',back:'தேர்வுகளுக்குத் திரும்பு',foot:'சுயாதீன திட்டம். எந்த அரசு அமைப்புடனும் தொடர்பில்லை.',all:'அனைத்தும்',central:'மத்திய',tech:'தொழில்நுட்பம்',rail:'ரயில்வே',bank:'வங்கி',defence:'பாதுகாப்பு',state:'மாநில PSC',teach:'ஆசிரியர்',health:'சுகாதாரம்',soon:'விரைவில்',done:'நிறைவு'}
+};
+const CATS=['all','central','tech','rail','bank','defence','state','teach','health'];
+let lang='en',cat='all',cur=null;
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+
+/* ---------- Render ---------- */
+function applyLang(){
+  const t=T[lang];document.documentElement.lang=lang;
+  $$('[data-t]').forEach(e=>{const v=t[e.dataset.t];if(v!==undefined)e.innerHTML=v});
+  $$('[data-p]').forEach(e=>e.placeholder=t[e.dataset.p]);
+  $('#chips').innerHTML=CATS.map(c=>`<button class="chip ${c===cat?'on':''}" data-c="${c}">${t[c]}</button>`).join('');
+  drawGrid();
+  if(cur)$('#ppct').textContent=cur.pct+'% '+t.done;
+}
+function drawGrid(){
+  const q=$('#q').value.trim().toLowerCase(),t=T[lang];
+  const list=EXAMS.filter(e=>(cat==='all'||e.c===cat)&&(e.n+e.d).toLowerCase().includes(q));
+  $('#grid').innerHTML=list.map((e,i)=>`<button class="card rv" style="--d:${(i%4)*.07}s" data-id="${e.id}"><span class="ic">${e.ic}</span><h3>${e.n}</h3><p>${e.d}</p><span class="tag">${t.soon}</span></button>`).join('');
+  $('#empty').style.display=list.length?'none':'block';
+  observe();
+}
+
+/* ---------- Scroll reveal ---------- */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);if(e.target.querySelector('[data-count]'))counters(e.target)}}),{threshold:.12});
+function observe(){$$('.rv:not(.in)').forEach(el=>io.observe(el))}
+function counters(root){root.querySelectorAll('[data-count]').forEach(el=>{const end=+el.dataset.count,t0=performance.now();(function f(n){const p=Math.min((n-t0)/1200,1);el.textContent=Math.floor(end*(1-Math.pow(1-p,3))).toLocaleString('en-IN')+(p===1?'+':'');if(p<1)requestAnimationFrame(f)})(t0)})}
+addEventListener('scroll',()=>{const h=document.documentElement;$('#progress').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight||1)*100)+'%'},{passive:true});
+
+/* ---------- Routing (hash) ---------- */
+function go(id){location.hash=id?'exam-'+id:''}
+function route(){
+  const m=location.hash.match(/^#exam-([\w-]+)$/),ex=m&&EXAMS.find(e=>e.id===m[1]);
+  $('#home').style.display=ex?'none':'block';$('#soon').style.display=ex?'block':'none';
+  scrollTo(0,0);
+  if(ex){
+    cur={...ex,pct:20+(ex.id.length*7)%45};
+    $('#soonName').textContent=ex.ic+' '+ex.n;
+    $('#ppct').textContent=cur.pct+'% '+T[lang].done;
+    $('#pfill').style.width='0';setTimeout(()=>$('#pfill').style.width=cur.pct+'%',80);
+  }else{cur=null;observe()}
+}
+addEventListener('hashchange',route);
+
+/* ---------- Events ---------- */
+$('#grid').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)go(c.dataset.id)});
+$('#chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){cat=c.dataset.c;applyLang()}});
+$('#q').addEventListener('input',drawGrid);
+$('#theme').addEventListener('change',e=>{document.documentElement.dataset.theme=e.target.value;store.set('theme',e.target.value)});
+$('#lang').addEventListener('change',e=>{lang=e.target.value;store.set('lang',lang);applyLang()});
+
+/* ---------- Init ---------- */
+const st=store.get('theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+document.documentElement.dataset.theme=st;$('#theme').value=st;
+lang=store.get('lang')||'en';$('#lang').value=lang;
+applyLang();route();observe();
+</script>
+</body>
+</html>
