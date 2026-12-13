@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Innovation Hub | Membership Registration</title>
+<meta name="description" content="Apply for Innovation Hub membership.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="styles/common.css">
+<script src="header-loader.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<link rel="stylesheet" href="styles/joiningform.css">
+</head>
+<body>
+<site-header></site-header>
+
+<!-- The hidden iframe posts the application to the existing Apps Script endpoint. -->
+<iframe name="hidden_iframe" id="hidden_iframe" title="Submission response" style="display:none"></iframe>
+
+<div class="form-page-wrapper">
+ <div class="container">
+  <div id="formPage" class="form-card">
+   <div class="form-header">
+    <h2>Join Innovation Hub</h2>
+    <p>Become a member &amp; unlock endless possibilities</p>
+   </div>
+   <div class="form-body">
+    <div class="input-group">
+     <label for="name">Full Name <span class="required-star">*</span></label>
+     <input type="text" id="name" placeholder="Enter your full name" required>
+    </div>
+    <div class="input-group">
+     <label for="email">Email Address <span class="required-star">*</span></label>
+     <input type="email" id="email" placeholder="your@email.com" required>
+    </div>
+    <div class="input-group">
+     <label for="phone">Mobile Number <span class="required-star">*</span></label>
+     <input type="tel" id="phone" placeholder="10-digit mobile number" inputmode="numeric" maxlength="10" required>
+    </div>
+    <div class="input-group">
+     <label for="dob">Date of Birth <span class="required-star">*</span></label>
+     <input type="date" id="dob" required>
+    </div>
+    <div class="input-group">
+     <label for="school">School / Institution</label>
+     <input type="text" id="school" placeholder="Your school or college name">
+    </div>
+    <div class="input-group">
+     <label for="photoUpload">Passport Size Photo (JPEG/PNG, Max 2MB)</label>
+     <input type="file" id="photoUpload" accept="image/jpeg,image/png">
+     <div class="image-upload-hint"><i class="fas fa-info-circle"></i> Photo will be saved with your application</div>
+     <img id="photoPreview" class="preview-img" alt="Photo Preview">
+    </div>
+    <div class="payment-note">
+     <i class="fas fa-wallet"></i> <strong>Membership Fee: ₹1000 for one year</strong><br>
+     Payment can be made online (UPI) or offline at the Hub.
+    </div>
+    <div class="input-group">
+     <label for="paymentMode">Select Payment Mode <span class="required-star">*</span></label>
+     <select id="paymentMode" required>
+      <option value="">-- Choose payment method --</option>
+      <option value="offline">🏢 Offline (Visit Innovation Hub)</option>
+      <option value="online">📱 Online (UPI / QR Code)</option>
+     </select>
+    </div>
+    <button class="next-btn" id="proceedBtn" type="button">
+     <i class="fas fa-arrow-right"></i> Proceed to Payment
+    </button>
+   </div>
+  </div>
+
+  <div id="nextPage" class="form-card hidden">
+   <div class="form-header" style="background:linear-gradient(135deg,#1a73e8,#0d5bbb)">
+    <h2>🔐 Complete Membership</h2>
+    <p>Complete payment to activate your membership</p>
+   </div>
+   <div class="form-body payment-method-card">
+    <div id="offlineSection" class="hidden">
+     <div class="offline-instruction">
+      <i class="fas fa-building" style="font-size:48px;color:#3b82f6;margin-bottom:16px;display:block"></i>
+      <h3>📍 Visit Innovation Hub in Person</h3>
+      <p style="margin:16px 0">Complete payment at the front desk. Our team will assist you.</p>
+      <p><strong>Address:</strong> Innovation Hub, Regional Science Centre and Planetarium, Calicut - 673006</p>
+      <p><strong>Timings:</strong> Tuesday - Sunday, 11:00 AM – 4:00 PM</p>
+      <button class="done-btn" type="button" onclick="finishPaymentStep('offline')">
+       <i class="fas fa-check-circle"></i> Confirm
+      </button>
+     </div>
+    </div>
+
+    <div id="onlinePayment" class="hidden">
+     <h3>💳 Pay ₹1000 via UPI</h3>
+     <div class="upi-details">
+      <p><strong><i class="fas fa-credit-card"></i> Scan QR Code to Pay</strong></p>
+      <div class="qr-container"><div id="qrcode"></div></div>
+      <div class="qr-caption"><i class="fas fa-camera"></i> Scan with any UPI app (Google Pay, PhonePe, Paytm, BHIM)</div>
+      <p style="margin-top:20px"><strong>OR Pay via UPI ID:</strong></p>
+      <div class="upi-id-box" id="upiIdDisplay">16050098000216@cnrb</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+       <button class="open-upi-btn" type="button" onclick="openUpiApp()"><i class="fas fa-mobile-alt"></i> Open in UPI App</button>
+       <button class="copy-upi-btn" type="button" onclick="copyUpiId()"><i class="fas fa-copy"></i> Copy UPI ID</button>
+      </div>
+      <p style="margin-top:16px;font-size:.9rem"><strong>Amount:</strong> ₹1000<br><strong>Recipient:</strong> Innovation Hub</p>
+     </div>
+     <button class="done-btn" type="button" onclick="finishPaymentStep('online')">
+      <i class="fas fa-check"></i> I have completed payment
+     </button>
+     <p style="margin-top:16px;font-size:.8rem;color:#64748b">
+      <i class="fas fa-info-circle"></i> Your application has already been recorded. Payment will need to be verified by the Hub.
+     </p>
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+
+<footer>
+ <div class="container">
+  <div class="footer-content">
+   <div class="footer-column">
+    <h3>Innovation <span style="color:#3b82f6">Hub</span></h3>
+    <p>Empowering students to transform ideas into reality through resources, mentorship, and collaborative spaces.</p>
+    <div class="social-links">
+     <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+     <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+     <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+     <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+    </div>
+   </div>
+   <div class="footer-column">
+    <h3>Quick Links</h3>
+    <ul><li><a href="#">Home</a></li><li><a href="#">Programs</a></li><li><a href="#">Resources</a></li><li><a href="#">Join Now</a></li></ul>
+   </div>
+   <div class="footer-column">
+    <h3>Contact Us</h3>
+    <ul>
+     <li><i class="fas fa-map-marker-alt"></i> Innovation Hub, Regional Science Centre, Calicut</li>
+     <li><i class="fas fa-phone"></i> 0495 2770571</li>
+     <li><i class="fas fa-envelope"></i> mentorinnovationhub@gmail.com</li>
+    </ul>
+   </div>
+  </div>
+  <div class="footer-bottom"><p>&copy; 2025 Regional Science Centre and Planetarium, Calicut. All rights reserved.</p></div>
+ </div>
+</footer>
+
+<script src="scripts/joiningform.js"></script>
+</body>
+</html>
